@@ -1,0 +1,813 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><body style="margin:0"><title>Bab 5-Bab 10</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Noto+Sans+KR:wght@400;500;700&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* Layout: satu kolom sempit seperti aplikasi latihan. Home = daftar bab, bab = kartu kosakata, quest = satu soal per layar. */
+:root{
+  --bg:#EEF1F5; --surface:#FFFFFF; --surface2:#E4E9F0; --ink:#141C2B; --muted:#586376; --line:#CBD3DF;
+  --accent:#2748C4; --accent-ink:#FFFFFF; --accent-soft:#DCE4FB;
+  --ok:#17894F; --ok-bg:#DDF3E7; --bad:#CF2F2A; --bad-bg:#FBDEDC; --warn:#A8670C;
+  --font-ko:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --font-ui:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --font-head:"Space Grotesk",Inter,system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0E131B; --surface:#171E2A; --surface2:#222B3A; --ink:#E8EDF5; --muted:#9AA6BA; --line:#2E3A4D;
+  --accent:#8CA2FF; --accent-ink:#0E131B; --accent-soft:#222E5A;
+  --ok:#4CCB89; --ok-bg:#12372A; --bad:#FF7A72; --bad-bg:#4A1E1E; --warn:#E5A44D; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0E131B; --surface:#171E2A; --surface2:#222B3A; --ink:#E8EDF5; --muted:#9AA6BA; --line:#2E3A4D;
+  --accent:#8CA2FF; --accent-ink:#0E131B; --accent-soft:#222E5A;
+  --ok:#4CCB89; --ok-bg:#12372A; --bad:#FF7A72; --bad-bg:#4A1E1E; --warn:#E5A44D; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-ui);font-size:16px;line-height:1.5;
+  padding-block:20px 56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:720px;margin:0 auto;display:flex;flex-direction:column;gap:18px;min-width:0}
+h1,h2,h3{font-family:var(--font-head);margin:0;text-wrap:balance;letter-spacing:-.01em}
+h1{font-size:1.9rem;line-height:1.15} h2{font-size:1.35rem} h3{font-size:1.05rem}
+p{margin:0}
+.ko{font-family:var(--font-ko)}
+.muted{color:var(--muted)} .small{font-size:.85rem}
+.label{font-size:.72rem;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);font-weight:600}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+a{color:var(--accent)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.back{background:none;border:0;padding:6px 0;color:var(--accent);font-weight:600;display:inline-flex;gap:6px;align-items:center}
+
+/* Home */
+.chapters{display:flex;flex-direction:column;gap:10px;padding:0;margin:0;list-style:none}
+.chrow{width:100%;display:grid;grid-template-columns:56px 1fr auto;gap:14px;align-items:center;text-align:left;
+  background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.chrow:hover{border-color:var(--accent)}
+.chnum{font-family:var(--font-head);font-weight:700;font-size:2.2rem;line-height:1;color:var(--accent)}
+.chtitle{font-weight:600} .chko{font-size:.9rem;color:var(--muted)}
+.chmeta{text-align:right;font-size:.82rem;color:var(--muted);white-space:nowrap}
+.how{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;display:grid;gap:8px}
+.how ol{margin:0;padding-left:1.2rem;display:grid;gap:4px}
+
+/* Chapter */
+.hero{display:flex;flex-direction:column;gap:6px}
+.btn{background:var(--accent);color:var(--accent-ink);border:0;border-radius:10px;padding:13px 20px;font-weight:600;font-size:1rem}
+.btn:disabled{background:var(--surface2);color:var(--muted);cursor:not-allowed}
+.btn.ghost{background:transparent;color:var(--accent);border:1.5px solid var(--accent)}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 12px;font-size:.85rem}
+.chip[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.vocab{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}
+.vw{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 14px;display:flex;flex-direction:column;gap:2px;min-width:0;text-align:left;position:relative}
+.vw .k{font-family:var(--font-ko);font-size:1.25rem;font-weight:500;overflow-wrap:anywhere}
+.vw .m{color:var(--muted);font-size:.92rem;overflow-wrap:anywhere}
+.vw.hide .m{filter:blur(7px);user-select:none}
+.vw .flag{position:absolute;top:10px;right:12px;width:8px;height:8px;border-radius:50%;background:var(--warn)}
+.tag{font-size:.68rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+
+/* Quest */
+.prog{height:8px;background:var(--surface2);border-radius:99px;overflow:hidden}
+.prog>i{display:block;height:100%;background:var(--accent);transition:width .25s}
+.qcard{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:16px}
+.prompt{font-size:2rem;font-weight:700;line-height:1.3;overflow-wrap:anywhere}
+.prompt.ko{font-family:var(--font-ko)} .prompt.id{font-family:var(--font-head);font-size:1.5rem}
+.opts{display:grid;gap:10px}
+.opt{display:grid;grid-template-columns:28px 1fr 26px;gap:10px;align-items:center;text-align:left;padding:13px 14px;border:1.5px solid var(--line);
+  border-radius:10px;background:var(--surface);min-width:0}
+.opt .n{font-family:var(--font-head);color:var(--muted);font-weight:700}
+.opt .t{overflow-wrap:anywhere;font-size:1.1rem}
+.opt .t.ko{font-family:var(--font-ko);font-size:1.2rem}
+.opt:hover:not(:disabled){border-color:var(--accent)}
+.opt.bad{border-color:var(--bad);background:var(--bad-bg)}
+.opt.ok{border-color:var(--ok);background:var(--ok-bg)}
+.opt:disabled{cursor:default;color:inherit}
+.fb{min-height:28px;display:flex;align-items:center;gap:10px;font-weight:600}
+.fb.ok{color:var(--ok)} .fb.bad{color:var(--bad)}
+.field{display:flex;gap:10px;flex-wrap:wrap}
+.field input{flex:1 1 220px;min-width:0;font:inherit;font-family:var(--font-ko);font-size:1.3rem;padding:12px 14px;border-radius:10px;
+  border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+.field input.bad{border-color:var(--bad);background:var(--bad-bg)}
+.field input.ok{border-color:var(--ok);background:var(--ok-bg)}
+.mine{font-family:var(--font-ko);font-size:1.3rem;padding:10px 14px;background:var(--bad-bg);border-radius:10px;overflow-wrap:anywhere}
+.mine b{color:var(--bad);text-decoration:underline wavy;font-weight:700}
+.note{background:var(--surface2);border-radius:10px;padding:10px 14px;font-size:.92rem}
+.foot{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+.words10{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+.words10 div{background:var(--bg);border-radius:8px;padding:8px 12px;display:flex;flex-direction:column;min-width:0}
+.words10 .k{font-family:var(--font-ko);font-size:1.15rem;font-weight:500;overflow-wrap:anywhere}
+.score{font-family:var(--font-head);font-size:3rem;font-weight:700;color:var(--accent);line-height:1}
+.miss{display:grid;gap:6px;padding:0;margin:0;list-style:none}
+.miss li{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;background:var(--bad-bg);border-radius:8px;padding:8px 12px}
+[hidden]{display:none!important}
+
+/* Kartu daily quest di home dan halaman bab */
+.cta{background:var(--accent);color:var(--accent-ink);border-radius:16px;padding:20px;display:grid;gap:12px}
+.ctahead{display:flex;align-items:center;gap:8px}
+.cta .label{color:inherit;opacity:.85}
+.cta h2{font-size:1.5rem;line-height:1.2}
+.ctahint{opacity:.92;font-size:.95rem}
+.ctachips{display:flex;flex-wrap:wrap;gap:6px}
+.ctachips span{font-size:.78rem;font-weight:600;padding:4px 10px;border-radius:999px;background:color-mix(in srgb,var(--accent-ink) 20%,transparent)}
+.cta .go{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;border:0;border-radius:12px;padding:15px 18px;
+  background:var(--accent-ink);color:var(--accent);font-weight:700;font-size:1.1rem}
+.cta .go svg{animation:nudge 1.4s ease-in-out infinite}
+@keyframes nudge{50%{transform:translateX(5px)}}
+
+/* Bubble gulir ke bawah */
+#scrollBub{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(20px + env(safe-area-inset-bottom,0px));width:50px;height:50px;
+  border-radius:50%;border:0;background:var(--accent);color:var(--accent-ink);box-shadow:0 6px 18px rgba(0,0,0,.3);display:grid;place-items:center;z-index:20;
+  animation:bob 1.6s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(5px)}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+
+<div class="wrap" id="app"></div>
+<button id="scrollBub" hidden aria-label="Gulir ke bawah" title="Gulir ke bawah"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+
+<script>
+//#DATA
+const TYPE_LABEL={n:"kata benda",v:"kata kerja",a:"kata sifat",o:"lainnya",sn:"angka Sino",kn:"angka Korea",mn:"angka uang"};
+const RAW={
+5:{title:"Hari, bulan & angka",ko:"요일 · 숫자",words:`
+월요일|Senin|n
+화요일|Selasa|n
+수요일|Rabu|n
+목요일|Kamis|n
+금요일|Jumat|n
+토요일|Sabtu|n
+일요일|Minggu|n
+평일|hari biasa|n
+주말|akhir pekan|n
+오늘|hari ini|n
+어제|kemarin|n
+내일|besok|n
+그저께|2 hari lalu|n
+모레|lusa|n
+매일|setiap hari|o
+작년|tahun lalu|n
+올해|tahun ini|n
+내년|tahun depan|n
+지난달|bulan lalu|n
+이번 달|bulan ini|n
+다음 달|bulan depan|n
+언제|kapan|o
+생일|ulang tahun|n
+몇|berapa|o
+보통|biasanya|o
+요즘|akhir-akhir ini|o
+친구|teman|n
+일|1 (Sino-Korea)|sn
+이|2 (Sino-Korea)|sn
+삼|3 (Sino-Korea)|sn
+사|4 (Sino-Korea)|sn
+오|5 (Sino-Korea)|sn
+육|6 (Sino-Korea)|sn
+칠|7 (Sino-Korea)|sn
+팔|8 (Sino-Korea)|sn
+구|9 (Sino-Korea)|sn
+십|10 (Sino-Korea)|sn
+하나 (한)|1 (asli Korea)|kn
+둘 (두)|2 (asli Korea)|kn
+셋 (세)|3 (asli Korea)|kn
+넷 (네)|4 (asli Korea)|kn
+다섯|5 (asli Korea)|kn
+여섯|6 (asli Korea)|kn
+일곱|7 (asli Korea)|kn
+여덟|8 (asli Korea)|kn
+아홉|9 (asli Korea)|kn
+열|10 (asli Korea)|kn`,combos:`
+오늘은 월요일이에요|Hari ini Senin|오늘;월요일
+내일은 화요일이에요|Besok Selasa|내일;화요일
+모레는 수요일이에요|Lusa Rabu|모레;수요일
+오늘은 목요일이에요|Hari ini Kamis|오늘;목요일
+내일은 금요일이에요|Besok Jumat|내일;금요일
+모레는 금요일이에요|Lusa Jumat|모레;금요일
+내일은 토요일이에요|Besok Sabtu|내일;토요일
+모레는 토요일이에요|Lusa Sabtu|모레;토요일
+오늘은 일요일이에요|Hari ini Minggu|오늘;일요일
+어제는 일요일이었어요|Kemarin Minggu|어제;일요일
+그저께는 토요일이었어요|Dua hari lalu Sabtu|그저께;토요일
+내일은 주말이에요|Besok akhir pekan|내일;주말
+오늘은 평일이에요|Hari ini hari biasa|오늘;평일
+월요일은 평일이에요|Senin adalah hari biasa|월요일;평일
+토요일은 주말이에요|Sabtu adalah akhir pekan|토요일;주말
+일요일은 주말이에요|Minggu adalah akhir pekan|일요일;주말
+내일은 친구 생일이에요|Besok ulang tahun teman|내일;친구;생일
+친구 생일은 언제예요|Kapan ulang tahun teman?|친구;생일;언제
+생일이 언제예요|Kapan ulang tahunnya?|생일;언제
+생일은 일요일이에요|Ulang tahunnya hari Minggu|생일;일요일
+다음 달이 생일이에요|Bulan depan ulang tahunnya|다음 달;생일
+이번 달이 생일이에요|Bulan ini ulang tahunnya|이번 달;생일
+지난달이 생일이에요|Bulan lalu ulang tahunnya|지난달;생일
+올해 생일은 토요일이에요|Ulang tahun tahun ini hari Sabtu|올해;생일;토요일
+내년 생일은 금요일이에요|Ulang tahun tahun depan hari Jumat|내년;생일;금요일
+친구 생일은 주말이에요|Ulang tahun teman jatuh di akhir pekan|친구;생일;주말`},
+
+6:{title:"Jam & rutinitas",ko:"시간 · 하루",words:`
+시|jam|n
+분|menit|n
+초|detik|n
+오전|AM (sebelum tengah hari)|n
+오후|PM (sesudah tengah hari)|n
+반|setengah|n
+아침|pagi|n
+새벽|dini hari|n
+낮|siang|n
+저녁|sore / malam|n
+점심|makan siang|n
+밤|malam|n
+일어나다|bangun|v
+씻다|cuci muka|v
+이를 닦다|sikat gigi|v
+식사하다|makan|v
+청소하다|bebersih|v
+게임하다|main game|v
+샤워하다|mandi|v
+산책하다|jalan-jalan|v
+장을 보다|belanja ke pasar|v
+만나다|bertemu|v
+출근하다|berangkat kerja|v
+퇴근하다|pulang kerja|v
+휴게실|ruang istirahat|n
+매점|toko kecil / kantin|n
+버스|bus|n
+차|mobil|n
+야근|lembur|n`,combos:`
+아침에 일어나요|Bangun pagi|아침;일어나다
+새벽에 일어나요|Bangun dini hari|새벽;일어나다
+아침에 씻어요|Cuci muka pagi hari|아침;씻다
+아침에 이를 닦아요|Sikat gigi pagi hari|아침;이를 닦다
+아침에 산책해요|Jalan-jalan pagi hari|아침;산책하다
+점심 식사를 해요|Makan siang|점심;식사하다
+낮에 장을 봐요|Belanja ke pasar siang hari|낮;장을 보다
+오전에 청소해요|Bebersih pada waktu AM|오전;청소하다
+오후에 청소해요|Bebersih pada waktu PM|오후;청소하다
+저녁에 샤워해요|Mandi sore hari|저녁;샤워하다
+저녁에 산책해요|Jalan-jalan sore hari|저녁;산책하다
+밤에 게임해요|Main game malam hari|밤;게임하다
+밤에 야근해요|Lembur malam hari|밤;야근
+저녁에 만나요|Bertemu sore hari|저녁;만나다
+버스로 출근해요|Berangkat kerja naik bus|버스;출근하다
+차로 출근해요|Berangkat kerja naik mobil|차;출근하다
+버스로 퇴근해요|Pulang kerja naik bus|버스;퇴근하다
+차로 퇴근해요|Pulang kerja naik mobil|차;퇴근하다
+휴게실에서 식사해요|Makan di ruang istirahat|휴게실;식사하다
+매점에서 만나요|Bertemu di toko kecil (kantin)|매점;만나다`},
+
+7:{title:"Musim & cuaca",ko:"날씨",words:`
+계절|musim|n
+봄|musim semi|n
+여름|musim panas|n
+가을|musim gugur|n
+겨울|musim dingin|n
+날씨|cuaca|n
+날씨가 좋다|cuaca bagus|a
+날씨가 나쁘다|cuaca buruk|a
+맑다|cerah|a
+흐리다|mendung|a
+비가 오다|hujan turun|v
+비가 그치다|hujan berhenti|v
+눈이 오다|salju turun|v
+눈이 그치다|salju berhenti|v
+바람이 불다|angin bertiup|v
+따뜻하다|hangat|a
+덥다|panas (cuaca)|a
+춥다|dingin (cuaca)|a
+시원하다|sejuk|a
+차갑다|dingin (benda)|a
+뜨겁다|panas (benda)|a
+쉽다|mudah|a
+어렵다|sulit|a
+너무|sangat / terlalu|o
+정말|sungguh|o
+조금|sedikit|o
+많이|banyak|o
+어때요|bagaimana|o
+여보세요|halo (telepon)|o`,combos:`
+날씨가 좋아요|Cuaca bagus|날씨가 좋다
+날씨가 나빠요|Cuaca buruk|날씨가 나쁘다
+날씨가 맑아요|Cuaca cerah|날씨;맑다
+날씨가 흐려요|Cuaca mendung|날씨;흐리다
+날씨가 정말 좋아요|Cuacanya sungguh bagus|날씨가 좋다;정말
+날씨가 너무 더워요|Cuacanya sangat panas|날씨;너무;덥다
+날씨가 조금 추워요|Cuacanya sedikit dingin|날씨;조금;춥다
+날씨가 어때요|Bagaimana cuacanya?|날씨;어때요
+비가 와요|Hujan turun|비가 오다
+눈이 와요|Salju turun|눈이 오다
+비가 많이 와요|Hujan turun banyak (lebat)|비가 오다;많이
+눈이 많이 와요|Salju turun banyak (lebat)|눈이 오다;많이
+비가 그쳐요|Hujan berhenti|비가 그치다
+눈이 그쳐요|Salju berhenti|눈이 그치다
+바람이 불어요|Angin bertiup|바람이 불다
+바람이 너무 차가워요|Anginnya terlalu dingin|바람이 불다;너무;차갑다
+봄은 따뜻해요|Musim semi itu hangat|봄;따뜻하다
+여름은 더워요|Musim panas itu panas|여름;덥다
+가을은 시원해요|Musim gugur itu sejuk|가을;시원하다
+겨울은 추워요|Musim dingin itu dingin|겨울;춥다`},
+
+8:{title:"Keluarga & bahasa hormat",ko:"가족 · 높임말",words:`
+성함|nama (hormat, dari 이름)|n
+댁|rumah (hormat, dari 집)|n
+연세|usia (hormat, dari 나이)|n
+계시다|ada / berada (hormat, dari 있다)|v
+주무시다|tidur (hormat, dari 자다)|v
+드시다/잡수시다|makan (hormat, dari 먹다)|v
+말씀하시다|berbicara (hormat, dari 말하다)|v
+편찮으시다|sakit (hormat, dari 아프다)|a
+돌아가시다|meninggal (hormat, dari 죽다)|v
+여쭈다|bertanya (hormat, dari 묻다)|v
+뵙다|bertemu (hormat, dari 보다/만나다)|v
+드리다|memberi (hormat, dari 주다)|v
+모시다|mengantar / menemani (hormat, dari 데리다)|v
+께서|partikel subjek hormat (dari 이/가)|o
+께서는|partikel topik hormat (dari 은/는)|o
+진지|nasi / makanan (hormat, dari 밥)|n
+생신|ulang tahun (hormat, dari 생일)|n
+분|orang (hormat, dari 사람)|n
+할아버지|kakek|n
+할머니|nenek|n
+아버지/아빠|ayah|n
+어머니/엄마|ibu|n
+남자|laki-laki|n
+여자|perempuan|n
+아내|istri|n
+남편|suami|n
+아들|anak laki-laki|n
+딸|anak perempuan|n
+여동생|adik perempuan|n
+남동생|adik laki-laki|n
+형|kakak laki-laki (dari adik laki-laki)|n
+오빠|kakak laki-laki (dari adik perempuan)|n
+누나|kakak perempuan (dari adik laki-laki)|n
+언니|kakak perempuan (dari adik perempuan)|n
+형제|saudara laki-laki|n
+자매|saudari|n
+남매|kakak-adik beda jenis kelamin|n
+마당|halaman|n
+창문|jendela|n
+닦다|mengusap / menyikat|v
+예쁘다|cantik|a
+멋있다|keren|a
+키가 크다|tinggi|a
+키가 작다|pendek (badan)|a
+재미있다|menarik / seru|a
+친절하다|ramah|a
+활발하다|aktif|a
+얌전하다|pendiam / kalem|a`,combos:`
+할아버지께서 주무세요|Kakek tidur (hormat)|할아버지;주무시다;께서
+할머니께서 편찮으세요|Nenek sakit (hormat)|할머니;편찮으시다;께서
+아버지께서 진지를 드세요|Ayah makan nasi (hormat)|아버지/아빠;진지;드시다/잡수시다;께서
+어머니께서 말씀하세요|Ibu berbicara (hormat)|어머니/엄마;말씀하시다;께서
+할머니께서 댁에 계세요|Nenek ada di rumah (hormat)|할머니;댁;계시다;께서
+할아버지는 연세가 많으세요|Kakek usianya sudah lanjut (hormat)|할아버지;연세
+어머니 생신이에요|Ini ulang tahun ibu (hormat)|어머니/엄마;생신
+언니는 예뻐요|Kakak perempuan cantik|언니;예쁘다
+언니는 키가 커요|Kakak perempuan tinggi|언니;키가 크다
+오빠는 멋있어요|Kakak laki-laki keren|오빠;멋있다
+오빠는 친절해요|Kakak laki-laki ramah|오빠;친절하다
+형은 키가 커요|Kakak laki-laki tinggi|형;키가 크다
+누나는 얌전해요|Kakak perempuan pendiam|누나;얌전하다
+남동생은 키가 작아요|Adik laki-laki pendek|남동생;키가 작다
+여동생은 활발해요|Adik perempuan aktif|여동생;활발하다
+아내는 친절해요|Istri ramah|아내;친절하다
+남편은 멋있어요|Suami keren|남편;멋있다
+딸은 예뻐요|Anak perempuan cantik|딸;예쁘다
+아들은 재미있어요|Anak laki-laki menyenangkan|아들;재미있다`},
+
+9:{title:"Makanan, sifat & uang",ko:"음식 · 돈",words:`
+귀엽다|lucu / imut|a
+잘생기다|tampan|a
+머리가 길다|rambut panjang|a
+머리가 짧다|rambut pendek|a
+착하다|baik hati|a
+부지런하다|rajin|a
+똑똑하다|pintar|a
+성격이 급하다|tidak sabaran|a
+좀|tolong / sedikit (pelembut)|o
+맛있다|enak|a
+맛없다|tidak enak|a
+좋아하다|suka|v
+싫어하다|tidak suka|v
+치킨|ayam goreng|n
+비빔밥|bibimbap (nasi campur Korea)|n
+김밥|gimbap (nasi gulung rumput laut)|n
+우동|udon|n
+라면|mi instan|n
+김치찌개|sup kimchi|n
+된장찌개|sup pasta kedelai|n
+불고기|bulgogi (daging sapi panggang manis)|n
+돈가스|tonkatsu (cutlet goreng)|n
+짜장면|jjajangmyeon (mi saus kacang hitam)|n
+탕수육|tangsuyuk (daging goreng asam manis)|n
+피자|pizza|n
+십|10 (uang, Sino-Korea)|mn
+백|100 (uang, Sino-Korea)|mn
+천|1.000 (uang, Sino-Korea)|mn
+만|10.000 (uang, Sino-Korea)|mn
+십만|100.000 (uang, tambahan)|mn
+백만|1.000.000 (uang, tambahan)|mn
+천만|10.000.000 (uang, tambahan)|mn
+오천사백삼십이|5.432|mn
+팔천구|8.009|mn
+만이천오백|12.500|mn
+오만오천육백칠십팔|55.678|mn
+오만이백구|50.209|mn`,combos:`
+비빔밥이 맛있어요|Bibimbap enak|비빔밥;맛있다
+김밥이 맛있어요|Gimbap enak|김밥;맛있다
+피자가 맛있어요|Pizza enak|피자;맛있다
+짜장면이 맛있어요|Jjajangmyeon enak|짜장면;맛있다
+라면이 맛있어요|Mi instan enak|라면;맛있다
+김치찌개가 맛없어요|Sup kimchi tidak enak|김치찌개;맛없다
+우동이 맛없어요|Udon tidak enak|우동;맛없다
+불고기를 좋아해요|Suka bulgogi|불고기;좋아하다
+치킨을 좋아해요|Suka ayam goreng|치킨;좋아하다
+된장찌개를 좋아해요|Suka sup pasta kedelai|된장찌개;좋아하다
+탕수육을 좋아해요|Suka tangsuyuk|탕수육;좋아하다
+라면을 싫어해요|Tidak suka mi instan|라면;싫어하다
+돈가스를 싫어해요|Tidak suka tonkatsu|돈가스;싫어하다
+머리가 길어요|Rambutnya panjang|머리가 길다
+머리가 짧아요|Rambutnya pendek|머리가 짧다
+친구는 귀여워요|Temanku lucu|귀엽다
+친구는 잘생겼어요|Temanku tampan|잘생기다
+친구는 똑똑해요|Temanku pintar|똑똑하다
+친구는 부지런해요|Temanku rajin|부지런하다
+친구는 착해요|Temanku baik hati|착하다
+성격이 급해요|Orangnya tidak sabaran|성격이 급하다
+Tulis angka 5.432 dalam angka Sino-Korea|오천사백삼십이|천;백;십
+Tulis angka 8.009 dalam angka Sino-Korea|팔천구|천
+Tulis angka 12.500 dalam angka Sino-Korea|만이천오백|만;천;백
+Tulis angka 55.678 dalam angka Sino-Korea|오만오천육백칠십팔|만;천;백;십
+Tulis angka 50.209 dalam angka Sino-Korea|오만이백구|만;백`},
+
+10:{title:"Satuan hitung & belanja",ko:"단위 · 쇼핑",words:`
+개|penggolong benda (unit)|o
+명|penggolong orang|o
+분|penggolong orang (hormat)|o
+마리|penggolong binatang|o
+권|penggolong jilid (buku)|o
+공기|penggolong mangkuk|o
+그릇|penggolong porsi|o
+접시|penggolong piring|o
+잔|penggolong gelas|o
+병|penggolong botol|o
+크다|besar|a
+작다|kecil|a
+싱싱하다|segar|a
+상하다|busuk / basi|a
+많다|banyak|a
+적다|sedikit|a
+싸다|murah|a
+비싸다|mahal|a
+가볍다|ringan|a
+무겁다|berat|a
+길다|panjang|a
+짧다|pendek (panjang benda)|a
+과일|buah|n
+수박|semangka|n
+오렌지|jeruk|n
+상자|kotak|n
+잘|baik / dengan baik|o
+돈|uang|n
+지폐|uang kertas|n
+동전|uang koin|n
+현금|tunai|n
+신용카드|kartu kredit|n
+값/가격|harga|n
+계산하다|membayar / menghitung|v
+바꾸다/교환하다|menukar barang|v
+환불하다|refund|v
+값을 깎다|menawar harga|v
+포장하다|membungkus|v
+놓다|meletakkan / memasukkan|v
+바지|celana|n
+들다|membawa / mengangkat|v
+함께|bersama|o
+신발|sepatu|n
+닫다|menutup|v
+종이가방|tas kertas|n`,combos:`
+오렌지 세 개|Tiga buah jeruk|오렌지;개
+수박 두 개|Dua buah semangka|수박;개
+오렌지 한 상자|Satu kotak jeruk|오렌지;상자
+과일 한 접시|Satu piring buah|과일;접시
+밥 한 공기|Semangkuk nasi|공기
+라면 한 그릇|Satu porsi mi instan|그릇
+친구 두 명|Dua orang teman|명
+할아버지 한 분|Satu orang kakek|분
+강아지 한 마리|Seekor anak anjing|마리
+책 두 권|Dua buku|권
+물 한 병|Sebotol air|병
+커피 한 잔|Segelas kopi|잔
+수박이 싱싱해요|Semangkanya segar|수박;싱싱하다
+과일이 상해요|Buahnya jadi busuk|과일;상하다
+수박이 커요|Semangkanya besar|수박;크다
+오렌지가 작아요|Jeruknya kecil|오렌지;작다
+신발이 싸요|Sepatunya murah|신발;싸다
+바지가 비싸요|Celananya mahal|바지;비싸다
+종이가방이 가벼워요|Tas kertasnya ringan|종이가방;가볍다
+상자가 무거워요|Kotaknya berat|상자;무겁다
+바지가 길어요|Celananya panjang|바지;길다
+바지가 짧아요|Celananya pendek|바지;짧다
+신발이 많아요|Sepatunya banyak|신발;많다
+돈이 적어요|Uangnya sedikit|돈;적다
+값을 깎아요|Menawar harga|값을 깎다
+현금으로 계산해요|Bayar dengan tunai|현금;계산하다
+신용카드로 계산해요|Bayar dengan kartu kredit|신용카드;계산하다
+바지를 바꿔요|Menukar celana|바지;바꾸다/교환하다
+신발을 환불해요|Refund sepatu|신발;환불하다
+과일을 포장해요|Membungkus buah|과일;포장하다
+종이가방을 들어요|Membawa tas kertas|종이가방;들다
+상자를 놓아요|Meletakkan kotak|상자;놓다`}
+};
+
+//#LOGIC
+const CH={};
+for(const n in RAW){
+  const r=RAW[n];
+  CH[n]={n:+n,title:r.title,ko:r.ko,
+    words:r.words.trim().split("\n").map(l=>{const [k,i,t]=l.split("|");return {k,i,t}}),
+    combos:r.combos.trim().split("\n").map(l=>{const [ko,id,c]=l.split("|");return {ko,id,comps:c.split(";"),typed:/^Tulis angka/.test(ko)}})};
+}
+// perbaiki combos angka: baris "Tulis angka ..." memakai urutan id|ko terbalik
+for(const n in CH){CH[n].combos=CH[n].combos.map(c=>c.typed?{ko:c.id,id:c.ko,comps:c.comps,num:true}:c)}
+
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const norm=s=>String(s).normalize("NFC").replace(/[\s.,!?。]/g,"");
+
+function pickWords(n,miss){
+  const pool=CH[n].words.map(w=>({w,wt:(/n$/.test(w.t)&&w.t!=="n"?0.5:1)*(1+1.5*((miss&&miss[w.k])||0))}));
+  const out=[];
+  while(out.length<10&&pool.length){
+    const tot=pool.reduce((s,p)=>s+p.wt,0);let r=Math.random()*tot,idx=0;
+    for(;idx<pool.length;idx++){r-=pool[idx].wt;if(r<=0)break}
+    idx=Math.min(idx,pool.length-1);out.push(pool.splice(idx,1)[0].w);
+  }
+  return out;
+}
+function genStage1(n,words){
+  const all=CH[n].words;
+  return words.map(w=>{
+    const dir=Math.random()<.5?"ko2id":"id2ko";
+    const same=shuffle(all.filter(x=>x.k!==w.k&&x.i!==w.i&&x.t===w.t));
+    const other=shuffle(all.filter(x=>x.k!==w.k&&x.i!==w.i&&x.t!==w.t));
+    const ds=[...same,...other].slice(0,3);
+    const f=dir==="ko2id"?(x=>x.i):(x=>x.k);
+    const opts=shuffle([{text:f(w),correct:true},...ds.map(d=>({text:f(d),correct:false}))]);
+    return {kind:"mc",key:w.k,dir,prompt:dir==="ko2id"?w.k:w.i,opts,comps:[w.k]};
+  });
+}
+// Angka Sino-Korea 1..99.999.999 (tanpa 억): 일 dihilangkan sebelum 십/백/천/만
+function sino(n){
+  const d=["","일","이","삼","사","오","육","칠","팔","구"];
+  const part=x=>{let s="";const th=Math.floor(x/1000),h=Math.floor(x/100)%10,t=Math.floor(x/10)%10,o=x%10;
+    if(th)s+=(th>1?d[th]:"")+"천";if(h)s+=(h>1?d[h]:"")+"백";if(t)s+=(t>1?d[t]:"")+"십";if(o)s+=d[o];return s};
+  const man=Math.floor(n/10000),rest=n%10000;let s="";
+  if(man)s+=(man===1?"":part(man))+"만";
+  if(rest)s+=part(rest);
+  return s;
+}
+const dots=v=>String(v).replace(/\B(?=(\d{3})+(?!\d))/g,".");
+// Soal uang bab 9: acak dari ribuan sampai puluhan juta, berbeda tiap sesi
+function genDynNums(){
+  const tiers=[{min:1500,max:9500,step:500},{min:10000,max:99000,step:1000},{min:100000,max:990000,step:5000},{min:100000,max:990000,step:5000},
+    {min:1000000,max:9950000,step:50000},{min:1000000,max:9950000,step:50000},{min:10000000,max:99900000,step:100000}];
+  const seen=new Set(),out=[];
+  for(const t of tiers){
+    let v;do{v=t.min+Math.floor(Math.random()*((t.max-t.min)/t.step+1))*t.step}while(seen.has(v));seen.add(v);
+    const ko=sino(v);
+    out.push({ko,id:"Tulis angka "+dots(v)+" dalam angka Sino-Korea",comps:[...new Set(ko.match(/[십백천만]/g))],num:true,alts:v>=10000&&v<20000?["일"+ko]:[]});
+  }
+  return out;
+}
+const Q2=12; // soal tahap 2: 7 pilihan ganda + 5 ketik
+function genStage2(n,sessionWords){
+  const ch=CH[n],sess=new Set(sessionWords.map(w=>w.k));
+  const pool=[...ch.combos,...(n==9?genDynNums():[])];
+  const sorted=pool.map(c=>({c,s:c.comps.filter(x=>sess.has(x)).length+Math.random()*0.9})).sort((a,b)=>b.s-a.s).map(x=>x.c);
+  const cnt={},picked=[];
+  const ok=c=>c.comps.every(k=>(cnt[k]||0)<3), add=c=>{picked.push(c);c.comps.forEach(k=>cnt[k]=(cnt[k]||0)+1)};
+  for(const c of sorted){if(picked.length>=Q2)break;if(ok(c))add(c)}
+  let relaxed=false;
+  if(picked.length<Q2){relaxed=true;
+    for(const c of shuffle(sorted.filter(c=>!picked.includes(c)))){if(picked.length>=Q2)break;add(c)}}
+  const qs=shuffle(picked).map((c,i)=>{
+    const typed=i>=7;
+    const base={key:c.ko,comps:c.comps,prompt:c.id,answer:c.ko,num:!!c.num,alts:c.alts||[]};
+    if(typed)return {...base,kind:"typed"};
+    const sameKind=pool.filter(x=>x.ko!==c.ko&&!!x.num===!!c.num);
+    const share=shuffle(sameKind.filter(x=>x.comps.some(k=>c.comps.includes(k))));
+    const near=share.slice(0,2);
+    const rest=shuffle(sameKind.filter(x=>!near.includes(x)));
+    const ds=[...near,...rest].filter((x,j,a)=>a.findIndex(y=>y.ko===x.ko)===j).slice(0,3);
+    return {...base,kind:"mc",dir:"id2ko",opts:shuffle([{text:c.ko,correct:true},...ds.map(d=>({text:d.ko,correct:false}))])};
+  });
+  qs.relaxed=relaxed;
+  return qs;
+}
+function lcsMark(user,ans){
+  const u=Array.from(user),a=Array.from(ans),m=u.length,n=a.length;
+  const dp=Array.from({length:m+1},()=>new Array(n+1).fill(0));
+  for(let i=1;i<=m;i++)for(let j=1;j<=n;j++)dp[i][j]=u[i-1]===a[j-1]?dp[i-1][j-1]+1:Math.max(dp[i-1][j],dp[i][j-1]);
+  const keep=new Array(m).fill(false);let i=m,j=n;
+  while(i>0&&j>0){if(u[i-1]===a[j-1]){keep[i-1]=true;i--;j--}else if(dp[i-1][j]>=dp[i][j-1])i--;else j--}
+  return {chars:u,keep,missing:n-dp[m][n]};
+}
+//#UI
+const $app=document.getElementById("app");
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const ICON_OK='<svg viewBox="0 0 24 24" width="24" height="24" role="img" aria-label="Benar"><circle cx="12" cy="12" r="11" fill="var(--ok)"/><path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const ICON_BAD='<svg viewBox="0 0 24 24" width="24" height="24" role="img" aria-label="Salah"><circle cx="12" cy="12" r="11" fill="var(--bad)"/><path d="M8 8l8 8M16 8l-8 8" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg>';
+const wordOf=(n,k)=>CH[n].words.find(w=>w.k===k);
+let S=null, vocabState={filter:"all",hide:false};
+
+function route(){
+  const h=location.hash.replace("#","");
+  const m=h.match(/^bab(\d+)(-quest)?$/);
+  if(m&&CH[m[1]]){m[2]?startQuest(+m[1]):viewChapter(+m[1])}else viewHome();
+  window.scrollTo(0,0);
+}
+window.addEventListener("hashchange",route);
+
+const todayStr=()=>new Date().toLocaleDateString("en-CA");
+const doneToday=n=>{const d=store.get("hg_done_"+n,{});return d.day===todayStr()?(d.dayCount||0):0};
+function recommend(){
+  return Object.keys(CH).map(n=>({n:+n,s:doneToday(n)*100+(store.get("hg_done_"+n,{}).count||0)+Math.random()*.5})).sort((a,b)=>a.s-b.s)[0].n;
+}
+function ctaCard(n,rec){
+  const c=CH[n],dn=doneToday(n);
+  return `<section class="cta" aria-label="Daily quest">
+    <div class="ctahead"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M13 2L4 14h6l-1 8 9-12h-6z" fill="currentColor"/></svg><span class="label">Daily quest${rec?" · disarankan hari ini":""}</span></div>
+    <h2>Ayo mulai daily quest untuk pembelajaran harianmu</h2>
+    <p class="ctahint">Bab ${n}: ${esc(c.title)}.${rec?" Mau bab lain? Pilih di daftar bawah.":""}</p>
+    <div class="ctachips"><span>${10+Q2} soal</span><span>kata acak baru tiap sesi</span><span>5 soal ketik wajib benar</span><span>${dn?"Hari ini: "+dn+" sesi selesai":"Belum ada sesi hari ini"}</span></div>
+    <button class="go" data-go="bab${n}-quest"><span>Mulai daily quest</span><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></section>`;
+}
+function viewHome(){
+  S=null;
+  $app.innerHTML=`
+  <header class="hero"><span class="label">한국어 · Latihan harian</span><h1>Latihan Hangugo</h1>
+  <p class="muted">Kosakata bab 5 sampai 10. Pilih bab, baca daftar katanya, lalu kerjakan daily quest. Soal diacak ulang setiap sesi.</p></header>
+  ${ctaCard(recommend(),true)}
+  <ul class="chapters">${Object.values(CH).map(c=>{
+    const d=store.get("hg_done_"+c.n,{count:0});
+    return `<li><button class="chrow" data-go="bab${c.n}"><span class="chnum">${c.n}</span>
+      <span><span class="chtitle">${esc(c.title)}</span><br><span class="chko ko">${esc(c.ko)}</span></span>
+      <span class="chmeta">${c.words.length} kata<br>${d.count?d.count+" sesi selesai":"belum ada sesi"}</span></button></li>`}).join("")}</ul>
+  <section class="how"><h3>Cara kerja daily quest</h3><ol class="small">
+    <li>Kenali 10 kata acak hari ini.</li>
+    <li>Tahap 1: 10 soal pilihan ganda. Tombol Lanjut baru aktif kalau jawabanmu benar.</li>
+    <li>Tahap 2: 12 soal kalimat gabungan dari kata-kata itu, tiap kata muncul maksimal 3 kali. 5 soal terakhir kamu ketik sendiri.</li>
+  </ol></section>`;
+}
+
+function viewChapter(n){
+  S=null;const c=CH[n],miss=store.get("hg_miss_"+n,{});
+  const types=[["all","Semua"],...Object.keys(TYPE_LABEL).filter(t=>c.words.some(w=>w.t===t)).map(t=>[t,TYPE_LABEL[t]])];
+  const list=c.words.filter(w=>vocabState.filter==="all"||w.t===vocabState.filter);
+  $app.innerHTML=`
+  <div class="top"><button class="back" data-go="">← Semua bab</button></div>
+  <header class="hero"><span class="label">Bab ${n} · <span class="ko">${esc(c.ko)}</span></span><h1>${esc(c.title)}</h1>
+    <p class="muted">${c.words.length} kata. Kata bertanda titik oranye sering kamu salah di quest.</p></header>
+  ${ctaCard(n)}
+  <div class="bar"><button class="chip" id="hideBtn" aria-pressed="${vocabState.hide}">Tutup arti (uji diri)</button></div>
+  <div class="bar" role="group" aria-label="Filter jenis kata">${types.map(([t,l])=>`<button class="chip" data-f="${t}" aria-pressed="${vocabState.filter===t}">${l}</button>`).join("")}</div>
+  <div class="vocab">${list.map(w=>`<button class="vw ${vocabState.hide?"hide":""}" data-reveal><span class="k">${esc(w.k)}</span><span class="m">${esc(w.i)}</span><span class="tag">${TYPE_LABEL[w.t]}</span>${miss[w.k]?'<span class="flag" title="sering salah"></span>':""}</button>`).join("")}</div>`;
+}
+
+function startQuest(n){
+  const miss=store.get("hg_miss_"+n,{});
+  const words=pickWords(n,miss);
+  S={n,words,stage:"intro1",q1:genStage1(n,words),q2:null,i:0,first:0,total:0,missed:{},cur:null};
+  renderQuest();
+}
+function newCur(){S.cur={tries:0,solved:false,bad:new Set(),input:"",lastWrong:null,hint:false,reveal:false}}
+function curQ(){return (S.stage==="s1"?S.q1:S.q2)[S.i]}
+
+function renderQuest(){
+  const n=S.n,c=CH[n];
+  const head=`<div class="top"><button class="back" data-go="bab${n}">← Bab ${n}</button><span class="label">${esc(c.title)}</span></div>`;
+  if(S.stage==="intro1"){
+    $app.innerHTML=head+`<div class="qcard"><span class="label">Daily quest · kata hari ini</span><h2>Kenali 10 kata ini dulu</h2>
+      <div class="words10">${S.words.map(w=>`<div><span class="k">${esc(w.k)}</span><span class="muted small">${esc(w.i)}</span></div>`).join("")}</div>
+      <div class="foot"><span class="muted small">Setelah ini: 10 soal pilihan ganda.</span><button class="btn" data-act="begin1">Mulai tahap 1</button></div></div>`;
+    return;
+  }
+  if(S.stage==="intro2"){
+    $app.innerHTML=head+`<div class="qcard"><span class="label">Tahap 2 · gabungan</span><h2>Sekarang kata-katanya digabung</h2>
+      <p class="muted">Kamu akan menyusun kata benda dengan kata kerja atau sifat dalam kalimat pendek. Tiap kata muncul maksimal 3 kali. 7 soal pilihan ganda, lalu 5 soal ketik. Soal ketik tidak bisa dilewati sampai jawabanmu benar.</p>
+      <div class="foot"><span></span><button class="btn" data-act="begin2">Mulai tahap 2</button></div></div>`;
+    return;
+  }
+  if(S.stage==="done"){renderDone(head);return}
+  const q=curQ(),cur=S.cur,stageNo=S.stage==="s1"?1:2,total=stageNo===1?10:Q2;
+  const pct=((stageNo===1?0:10)+S.i+(cur.solved?1:0))/(10+Q2)*100;
+  const isLast=S.stage==="s2"&&S.i===Q2-1;
+  let body="";
+  if(q.kind==="mc"){
+    const ko2id=q.dir==="ko2id";
+    body=`<span class="label">${stageNo===1?(ko2id?"Pilih arti kata ini":"Pilih kata Korea untuk arti ini"):(q.num?"Pilih tulisan angka Korea yang benar":"Pilih kalimat Korea yang benar")}</span>
+      <div class="prompt ${stageNo===1&&ko2id?"ko":"id"}">${esc(q.prompt)}</div>
+      <div class="opts">${q.opts.map((o,i)=>{
+        const isBad=cur.bad.has(i),isOk=cur.solved&&o.correct;
+        const kor=!(stageNo===1&&ko2id);
+        return `<button class="opt ${isBad?"bad":""} ${isOk?"ok":""}" data-opt="${i}" ${isBad||cur.solved?"disabled":""}>
+          <span class="n">${i+1}</span><span class="t ${kor?"ko":""}">${esc(o.text)}</span><span>${isOk?ICON_OK:isBad?ICON_BAD:""}</span></button>`}).join("")}</div>`;
+  }else{
+    const keys=q.comps.map(k=>{const w=wordOf(S.n,k);return w?`<span class="ko">${esc(k)}</span> (${esc(w.i)})`:esc(k)}).join(" · ");
+    let mine="";
+    if(cur.lastWrong&&!cur.solved){
+      const r=lcsMark(cur.lastWrong,norm(q.answer));
+      mine=`<div class="mine" aria-label="Jawabanmu dengan bagian yang salah ditandai">${r.chars.map((ch,i)=>r.keep[i]?esc(ch):`<b>${esc(ch)}</b>`).join("")}</div>
+        <p class="small muted">Bagian merah tidak cocok${r.missing>0?`, dan masih ada ${r.missing} huruf yang kurang`:""}. Periksa partikel, akhiran, dan ejaan, lalu ketik ulang.</p>`;
+    }
+    body=`<span class="label">Ketik dalam bahasa Korea · soal ${S.i-6} dari ${Q2-7}</span>
+      <div class="prompt id">${esc(q.prompt)}</div>
+      <div class="field"><input id="ans" class="${cur.solved?"ok":cur.lastWrong?"bad":""}" lang="ko" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="한국어로 입력" value="${esc(cur.input)}" ${cur.solved?"readonly":""} aria-label="Jawaban bahasa Korea">
+        <button class="btn" data-act="check" ${cur.solved?"disabled":""}>Periksa</button></div>
+      ${mine}
+      ${cur.tries>=2&&!cur.solved?`<div class="note">${cur.hint?`<b>Kata kunci:</b> ${keys}`:`<button class="chip" data-act="hint">Tampilkan kata kunci</button>`}</div>`:""}
+      ${cur.tries>=4&&!cur.solved?`<div class="note">${cur.reveal?`Jawabannya: <b class="ko">${esc(q.answer)}</b>. Ketik ulang sendiri untuk lanjut.`:`<button class="chip" data-act="reveal">Lihat jawaban, lalu ketik ulang</button>`}</div>`:""}
+      ${cur.solved?`<div class="note ko" style="font-size:1.1rem">${esc(q.answer)}</div>`:""}`;
+  }
+  const fb=cur.solved?`<div class="fb ok">${ICON_OK}<span>Benar${cur.tries===0?"":" (setelah "+cur.tries+" kali salah)"}</span></div>`
+    :cur.tries>0?`<div class="fb bad">${ICON_BAD}<span>${q.kind==="mc"?"Salah. Pilih jawaban lain.":"Belum tepat."}</span></div>`:`<div class="fb"></div>`;
+  $app.innerHTML=head+`<div class="prog" role="progressbar" aria-valuemin="0" aria-valuemax="${10+Q2}" aria-valuenow="${Math.round(pct*(10+Q2)/100)}"><i style="width:${pct}%"></i></div>
+    <div class="qcard"><div class="foot"><span class="label">Tahap ${stageNo} · soal ${S.i+1} / ${total}</span><span class="label">${q.kind==="mc"?"Pilihan ganda":"Esai"}</span></div>
+    ${body}${fb}
+    <div class="foot"><span class="muted small">${q.kind==="mc"?"Tekan 1 sampai 4 untuk memilih.":"Tekan Enter untuk memeriksa."}</span>
+      <button class="btn" data-act="next" ${cur.solved?"":"disabled"}>${isLast?"Selesai":"Lanjut"}</button></div></div>`;
+  if(q.kind==="typed"&&!cur.solved){const el=document.getElementById("ans");if(el){el.focus();el.setSelectionRange(el.value.length,el.value.length)}}
+}
+
+function noteMiss(q){(q.comps||[q.key]).forEach(k=>S.missed[k]=(S.missed[k]||0)+1)}
+function pickOpt(i){
+  const q=curQ(),cur=S.cur;if(cur.solved||cur.bad.has(i))return;
+  if(q.opts[i].correct){cur.solved=true;if(cur.tries===0)S.first++}
+  else{cur.bad.add(i);cur.tries++;noteMiss(q)}
+  S.total=S.total;renderQuest();
+}
+function checkTyped(){
+  const q=curQ(),cur=S.cur;if(cur.solved)return;
+  const el=document.getElementById("ans");const v=el?el.value:cur.input;cur.input=v;
+  if(!norm(v))return;
+  if(norm(v)===norm(q.answer)||(q.alts||[]).some(a=>norm(a)===norm(v))){cur.solved=true;if(cur.tries===0)S.first++}
+  else{cur.tries++;cur.lastWrong=norm(v);cur.input="";noteMiss(q)}
+  renderQuest();
+}
+function next(){
+  if(!S.cur||!S.cur.solved)return;
+  if(S.stage==="s1"){
+    if(S.i<9){S.i++;newCur()}else{S.stage="intro2";S.q2=genStage2(S.n,S.words)}
+  }else{
+    if(S.i<Q2-1){S.i++;newCur()}else{finish();return}
+  }
+  renderQuest();
+}
+function finish(){
+  const n=S.n,miss=store.get("hg_miss_"+n,{});
+  const seen=new Set([...S.words.map(w=>w.k),...S.q2.flatMap(q=>q.comps)]);
+  seen.forEach(k=>{if(S.missed[k])miss[k]=Math.min(5,(miss[k]||0)+1);else if(miss[k])miss[k]=miss[k]-1;if(!miss[k])delete miss[k]});
+  store.set("hg_miss_"+n,miss);
+  const d=store.get("hg_done_"+n,{count:0});d.count++;d.last=todayStr();d.dayCount=(d.day===todayStr()?(d.dayCount||0):0)+1;d.day=todayStr();store.set("hg_done_"+n,d);
+  S.stage="done";renderQuest();
+}
+function renderDone(head){
+  const n=S.n;
+  const ms=Object.keys(S.missed).map(k=>wordOf(n,k)).filter(Boolean);
+  $app.innerHTML=head+`<div class="qcard"><span class="label">Sesi selesai</span>
+    <div><span class="score">${S.first}</span><span class="muted"> / ${10+Q2} soal benar pada percobaan pertama</span></div>
+    ${ms.length?`<h3>Kata yang perlu diulang</h3><ul class="miss">${ms.map(w=>`<li><span class="ko" style="font-size:1.15rem">${esc(w.k)}</span><span class="muted">${esc(w.i)}</span></li>`).join("")}</ul>
+      <p class="small muted">Kata ini akan lebih sering muncul di sesi berikutnya.</p>`:`<p>Semua kata benar. Sesi berikutnya memilih kata lain.</p>`}
+    <div class="foot"><button class="btn ghost" data-go="bab${n}">Lihat kosakata</button><button class="btn" data-act="again">Sesi baru</button></div></div>`;
+}
+
+document.addEventListener("click",e=>{
+  const t=e.target.closest("button");if(!t)return;
+  if(t.dataset.go!==undefined){const g=t.dataset.go;if(g==="bab"+(S&&S.n)+"-quest"&&location.hash==="#"+g)startQuest(S.n);else location.hash=g;if(!g)history.replaceState(null,"",location.pathname)}
+  else if(t.dataset.f){vocabState.filter=t.dataset.f;viewChapter(+location.hash.match(/bab(\d+)/)[1])}
+  else if(t.id==="hideBtn"){vocabState.hide=!vocabState.hide;viewChapter(+location.hash.match(/bab(\d+)/)[1])}
+  else if(t.hasAttribute("data-reveal")){t.classList.remove("hide")}
+  else if(t.dataset.opt!==undefined)pickOpt(+t.dataset.opt);
+  else if(t.dataset.act){
+    const a=t.dataset.act;
+    if(a==="begin1"){S.stage="s1";S.i=0;newCur();renderQuest()}
+    else if(a==="begin2"){S.stage="s2";S.i=0;newCur();renderQuest()}
+    else if(a==="check")checkTyped();
+    else if(a==="next")next();
+    else if(a==="hint"){S.cur.hint=true;S.cur.input=(document.getElementById("ans")||{}).value||"";renderQuest()}
+    else if(a==="reveal"){S.cur.reveal=true;S.cur.input="";S.cur.lastWrong=null;renderQuest()}
+    else if(a==="again")startQuest(S.n);
+  }
+});
+document.addEventListener("keydown",e=>{
+  if(!S||(S.stage!=="s1"&&S.stage!=="s2"))return;
+  const q=curQ();
+  if(q.kind==="mc"&&/^[1-4]$/.test(e.key)&&!e.ctrlKey&&!e.metaKey){pickOpt(+e.key-1);return}
+  if(e.key==="Enter"){e.preventDefault();S.cur.solved?next():(q.kind==="typed"&&checkTyped())}
+});
+// Bubble gulir: muncul bila masih ada konten di bawah layar
+const bub=document.getElementById("scrollBub");
+function updBub(){const el=document.scrollingElement||document.documentElement;bub.hidden=el.scrollHeight-(el.scrollTop+window.innerHeight)<60}
+window.addEventListener("scroll",updBub,{passive:true});window.addEventListener("resize",updBub);window.addEventListener("load",updBub);
+new MutationObserver(()=>requestAnimationFrame(updBub)).observe($app,{childList:true,subtree:true,attributes:true});
+bub.addEventListener("click",()=>{window.scrollBy({top:Math.round(window.innerHeight*.75),behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"})});
+route();updBub();
+</script>
+</body>
