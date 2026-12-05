@@ -10,19 +10,20 @@
   --font-ko:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
   --font-ui:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
   --font-head:"Space Grotesk",Inter,system-ui,sans-serif;
+  --sakura:#E36A98; --sakura-deep:#C23B74; --sakura-op:.17;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --bg:#0E131B; --surface:#171E2A; --surface2:#222B3A; --ink:#E8EDF5; --muted:#9AA6BA; --line:#2E3A4D;
   --accent:#8CA2FF; --accent-ink:#0E131B; --accent-soft:#222E5A;
-  --ok:#4CCB89; --ok-bg:#12372A; --bad:#FF7A72; --bad-bg:#4A1E1E; --warn:#E5A44D; color-scheme:dark}}
+  --ok:#4CCB89; --ok-bg:#12372A; --bad:#FF7A72; --bad-bg:#4A1E1E; --warn:#E5A44D; --sakura:#F3A6C4; --sakura-deep:#E27AA3; --sakura-op:.15; color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#0E131B; --surface:#171E2A; --surface2:#222B3A; --ink:#E8EDF5; --muted:#9AA6BA; --line:#2E3A4D;
   --accent:#8CA2FF; --accent-ink:#0E131B; --accent-soft:#222E5A;
-  --ok:#4CCB89; --ok-bg:#12372A; --bad:#FF7A72; --bad-bg:#4A1E1E; --warn:#E5A44D; color-scheme:dark}
+  --ok:#4CCB89; --ok-bg:#12372A; --bad:#FF7A72; --bad-bg:#4A1E1E; --warn:#E5A44D; --sakura:#F3A6C4; --sakura-deep:#E27AA3; --sakura-op:.15; color-scheme:dark}
 *{box-sizing:border-box}
 body{background:var(--bg);color:var(--ink);font-family:var(--font-ui);font-size:16px;line-height:1.5;
   padding-block:20px 56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
-.wrap{max-width:720px;margin:0 auto;display:flex;flex-direction:column;gap:18px;min-width:0}
+.wrap{max-width:720px;margin:0 auto;display:flex;flex-direction:column;gap:18px;min-width:0;position:relative;z-index:1}
 h1,h2,h3{font-family:var(--font-head);margin:0;text-wrap:balance;letter-spacing:-.01em}
 h1{font-size:1.9rem;line-height:1.15} h2{font-size:1.35rem} h3{font-size:1.05rem}
 p{margin:0}
@@ -115,9 +116,46 @@ a{color:var(--accent)}
   border-radius:50%;border:0;background:var(--accent);color:var(--accent-ink);box-shadow:0 6px 18px rgba(0,0,0,.3);display:grid;place-items:center;z-index:20;
   animation:bob 1.6s ease-in-out infinite}
 @keyframes bob{50%{transform:translateY(5px)}}
+/* Latar bunga sakura, opasitas rendah */
+.sakura{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:var(--sakura-op)}
+.sakura svg{width:100%;height:100%;display:block}
+.skp{fill:var(--sakura)} .skc{fill:var(--sakura-deep)}
+
+/* Footer, hint mata, ucapan skor */
+.sitefoot{padding-top:12px;border-top:1px solid var(--line)}
+.hintrow{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+#hintBtn{display:inline-flex;align-items:center;gap:8px;touch-action:manipulation}
+#hintBtn svg{display:block}
+#hintBtn.open{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.hintbox{background:var(--accent-soft);border-radius:10px;padding:10px 14px;font-size:.95rem}
+.hbar{display:block;height:3px;margin-top:8px;border-radius:2px;background:var(--accent);transform-origin:left;animation:hbar 3s linear forwards}
+@keyframes hbar{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+.linkbtn{background:none;border:0;padding:6px 0;color:var(--muted);text-decoration:underline;font-size:.88rem}
+.skipnote{background:var(--surface2);border-radius:10px;padding:12px 14px}
+.cheer{font-family:var(--font-head);font-size:1.25rem;font-weight:700;line-height:1.35;background:var(--accent-soft);border-radius:12px;padding:14px 16px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 
+<div class="sakura" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg"><defs>
+  <path id="sp" d="M0 0C-7-6-9-16-4.2-21.5L0-18.2L4.2-21.5C9-16 7-6 0 0Z"/>
+  <g id="sf"><use href="#sp" class="skp"/><use href="#sp" class="skp" transform="rotate(72)"/><use href="#sp" class="skp" transform="rotate(144)"/><use href="#sp" class="skp" transform="rotate(216)"/><use href="#sp" class="skp" transform="rotate(288)"/>
+    <circle class="skc" r="2.4"/><circle class="skc" cx="0" cy="-6" r="1"/><circle class="skc" cx="5.7" cy="-1.9" r="1"/><circle class="skc" cx="3.5" cy="4.8" r="1"/><circle class="skc" cx="-3.5" cy="4.8" r="1"/><circle class="skc" cx="-5.7" cy="-1.9" r="1"/></g>
+  <pattern id="sk" width="440" height="440" patternUnits="userSpaceOnUse">
+    <use href="#sf" transform="translate(56 64) rotate(12) scale(1.6)"/>
+    <use href="#sf" transform="translate(214 152) rotate(40) scale(1)"/>
+    <use href="#sf" transform="translate(372 44) rotate(-20) scale(.8)"/>
+    <use href="#sf" transform="translate(118 296) rotate(60) scale(1.25)"/>
+    <use href="#sf" transform="translate(336 268) rotate(5) scale(2.1)"/>
+    <use href="#sf" transform="translate(236 410) rotate(30) scale(.9)"/>
+    <use href="#sf" transform="translate(22 392) rotate(-40) scale(.7)"/>
+    <use href="#sp" class="skp" transform="translate(160 28) rotate(30) scale(.8)"/>
+    <use href="#sp" class="skp" transform="translate(290 96) rotate(-70) scale(.7)"/>
+    <use href="#sp" class="skp" transform="translate(40 190) rotate(120) scale(.9)"/>
+    <use href="#sp" class="skp" transform="translate(420 170) rotate(200) scale(.7)"/>
+    <use href="#sp" class="skp" transform="translate(180 220) rotate(-120) scale(.6)"/>
+    <use href="#sp" class="skp" transform="translate(110 400) rotate(80) scale(.8)"/>
+    <use href="#sp" class="skp" transform="translate(410 380) rotate(-30) scale(.7)"/>
+  </pattern></defs><rect width="100%" height="100%" fill="url(#sk)"/></svg></div>
 <div class="wrap" id="app"></div>
 <button id="scrollBub" hidden aria-label="Gulir ke bawah" title="Gulir ke bawah"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 
@@ -291,8 +329,8 @@ const RAW={
 날씨가 어때요|Bagaimana cuacanya?|날씨;어때요
 비가 와요|Hujan turun|비가 오다
 눈이 와요|Salju turun|눈이 오다
-비가 많이 와요|Hujan turun banyak (lebat)|비가 오다;많이
-눈이 많이 와요|Salju turun banyak (lebat)|눈이 오다;많이
+비가 많이 와요|Hujan turun lebat|비가 오다;많이
+눈이 많이 와요|Salju turun lebat|눈이 오다;많이
 비가 그쳐요|Hujan berhenti|비가 그치다
 눈이 그쳐요|Salju berhenti|눈이 그치다
 바람이 불어요|Angin bertiup|바람이 불다
@@ -333,10 +371,10 @@ const RAW={
 딸|anak perempuan|n
 여동생|adik perempuan|n
 남동생|adik laki-laki|n
-형|kakak laki-laki (dari adik laki-laki)|n
-오빠|kakak laki-laki (dari adik perempuan)|n
-누나|kakak perempuan (dari adik laki-laki)|n
-언니|kakak perempuan (dari adik perempuan)|n
+형|kakak laki-laki (yang memanggil: laki-laki)|n
+오빠|kakak laki-laki (yang memanggil: perempuan)|n
+누나|kakak perempuan (yang memanggil: laki-laki)|n
+언니|kakak perempuan (yang memanggil: perempuan)|n
 형제|saudara laki-laki|n
 자매|saudari|n
 남매|kakak-adik beda jenis kelamin|n
@@ -358,12 +396,14 @@ const RAW={
 할머니께서 댁에 계세요|Nenek ada di rumah (hormat)|할머니;댁;계시다;께서
 할아버지는 연세가 많으세요|Kakek usianya sudah lanjut (hormat)|할아버지;연세
 어머니 생신이에요|Ini ulang tahun ibu (hormat)|어머니/엄마;생신
-언니는 예뻐요|Kakak perempuan cantik|언니;예쁘다
-언니는 키가 커요|Kakak perempuan tinggi|언니;키가 크다
-오빠는 멋있어요|Kakak laki-laki keren|오빠;멋있다
-오빠는 친절해요|Kakak laki-laki ramah|오빠;친절하다
-형은 키가 커요|Kakak laki-laki tinggi|형;키가 크다
-누나는 얌전해요|Kakak perempuan pendiam|누나;얌전하다
+언니는 예뻐요|Kakak perempuan cantik (yang memanggil: perempuan)|언니;예쁘다
+언니는 키가 커요|Kakak perempuan tinggi (yang memanggil: perempuan)|언니;키가 크다
+누나는 예뻐요|Kakak perempuan cantik (yang memanggil: laki-laki)|누나;예쁘다
+누나는 얌전해요|Kakak perempuan pendiam (yang memanggil: laki-laki)|누나;얌전하다
+오빠는 멋있어요|Kakak laki-laki keren (yang memanggil: perempuan)|오빠;멋있다
+오빠는 친절해요|Kakak laki-laki ramah (yang memanggil: perempuan)|오빠;친절하다
+형은 키가 커요|Kakak laki-laki tinggi (yang memanggil: laki-laki)|형;키가 크다
+형은 멋있어요|Kakak laki-laki keren (yang memanggil: laki-laki)|형;멋있다
 남동생은 키가 작아요|Adik laki-laki pendek|남동생;키가 작다
 여동생은 활발해요|Adik perempuan aktif|여동생;활발하다
 아내는 친절해요|Istri ramah|아내;친절하다
@@ -495,7 +535,7 @@ Tulis angka 50.209 dalam angka Sino-Korea|오만이백구|만;백`},
 물 한 병|Sebotol air|병
 커피 한 잔|Segelas kopi|잔
 수박이 싱싱해요|Semangkanya segar|수박;싱싱하다
-과일이 상해요|Buahnya jadi busuk|과일;상하다
+과일이 상해요|Buahnya busuk|과일;상하다|과일이 상했어요
 수박이 커요|Semangkanya besar|수박;크다
 오렌지가 작아요|Jeruknya kecil|오렌지;작다
 신발이 싸요|Sepatunya murah|신발;싸다
@@ -522,7 +562,7 @@ for(const n in RAW){
   const r=RAW[n];
   CH[n]={n:+n,title:r.title,ko:r.ko,
     words:r.words.trim().split("\n").map(l=>{const [k,i,t]=l.split("|");return {k,i,t}}),
-    combos:r.combos.trim().split("\n").map(l=>{const [ko,id,c]=l.split("|");return {ko,id,comps:c.split(";"),typed:/^Tulis angka/.test(ko)}})};
+    combos:r.combos.trim().split("\n").map(l=>{const [ko,id,c,a]=l.split("|");return {ko,id,comps:c.split(";"),alts:a?a.split("~"):[],typed:/^Tulis angka/.test(ko)}})};
 }
 // perbaiki combos angka: baris "Tulis angka ..." memakai urutan id|ko terbalik
 for(const n in CH){CH[n].combos=CH[n].combos.map(c=>c.typed?{ko:c.id,id:c.ko,comps:c.comps,num:true}:c)}
@@ -625,6 +665,36 @@ function route(){
 }
 window.addEventListener("hashchange",route);
 
+const UPDATED="5 Desember 2026";
+let hintTimer=null;
+const siteFoot=()=>`<footer class="sitefoot"><span class="muted small">Diperbarui ${UPDATED}</span></footer>`;
+const saveInput=()=>{const el=document.getElementById("ans");if(el&&S&&S.cur)S.cur.input=el.value};
+const EYE_OFF='<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M2 10c3 4.5 6.2 6.5 10 6.5s7-2 10-6.5M5.2 14.2L3.4 17M9.6 16.2l-.8 3M14.4 16.2l.8 3M18.8 14.2l1.8 2.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const EYE_ON='<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M1.5 12S5.5 5 12 5s10.5 7 10.5 7-4 7-10.5 7S1.5 12 1.5 12z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="12" r="3.2" fill="currentColor"/></svg>';
+const hintLabel=cur=>cur.hints>=2?"Hint habis":"Hint ("+(2-cur.hints)+")";
+const keysFor=q=>q.comps.map(k=>{const w=wordOf(S.n,k);return w?`<span class="ko">${esc(k)}</span> (${esc(w.i)})`:esc(k)}).join(" · ");
+// Hint: klik ikon mata, bantuan tampil 3 detik lalu menutup lagi. Maksimal 2x per soal ketik
+function showHint(){
+  if(!S||S.stage!=="s2")return;
+  const q=curQ();if(!q||q.kind!=="typed"||S.cur.solved)return;
+  const btn=document.getElementById("hintBtn"),box=document.getElementById("hintBox"),lbl=document.getElementById("hintLbl"),ic=document.getElementById("hintIcon");
+  if(!btn||!box||!lbl||!ic||btn.classList.contains("open"))return;
+  let html;
+  if(S.cur.hints>=2)html="Hint sudah habis untuk soal ini.";
+  else{S.cur.hints++;html="<b>Kata kunci:</b> "+keysFor(q);lbl.textContent=hintLabel(S.cur)}
+  box.innerHTML=html+'<span class="hbar"></span>';box.hidden=false;btn.classList.add("open");ic.innerHTML=EYE_ON;
+  clearTimeout(hintTimer);
+  hintTimer=setTimeout(()=>{
+    const b=document.getElementById("hintBtn"),x=document.getElementById("hintBox"),i=document.getElementById("hintIcon");
+    if(b)b.classList.remove("open");if(x)x.hidden=true;if(i)i.innerHTML=EYE_OFF;
+  },3000);
+}
+function cheerFor(p){
+  if(p>=100)return "Mantab jiwa kak, langsung terbang deh ⭐";
+  if(p>=80)return "Bagus kak, nanti ketemu lagi ya ✨";
+  if(p>=50)return "Ayo kak, main daily quest lagi 👍🏻";
+  return "Tetap semangat ya kak, aku yakin kamu bisa, aku tunggu disini 🌈";
+}
 const todayStr=()=>new Date().toLocaleDateString("en-CA");
 const doneToday=n=>{const d=store.get("hg_done_"+n,{});return d.day===todayStr()?(d.dayCount||0):0};
 function recommend(){
@@ -642,7 +712,7 @@ function ctaCard(n,rec){
 function viewHome(){
   S=null;
   $app.innerHTML=`
-  <header class="hero"><span class="label">한국어 · Latihan harian</span><h1>Latihan Hangugo</h1>
+  <header class="hero"><span class="label">한국어 · Latihan harian · Diperbarui ${UPDATED}</span><h1>Latihan Hangugo</h1>
   <p class="muted">Kosakata bab 5 sampai 10. Pilih bab, baca daftar katanya, lalu kerjakan daily quest. Soal diacak ulang setiap sesi.</p></header>
   ${ctaCard(recommend(),true)}
   <ul class="chapters">${Object.values(CH).map(c=>{
@@ -654,7 +724,8 @@ function viewHome(){
     <li>Kenali 10 kata acak hari ini.</li>
     <li>Tahap 1: 10 soal pilihan ganda. Tombol Lanjut baru aktif kalau jawabanmu benar.</li>
     <li>Tahap 2: 12 soal kalimat gabungan dari kata-kata itu, tiap kata muncul maksimal 3 kali. 5 soal terakhir kamu ketik sendiri.</li>
-  </ol></section>`;
+  </ol></section>
+  ${siteFoot()}`;
 }
 
 function viewChapter(n){
@@ -668,7 +739,8 @@ function viewChapter(n){
   ${ctaCard(n)}
   <div class="bar"><button class="chip" id="hideBtn" aria-pressed="${vocabState.hide}">Tutup arti (uji diri)</button></div>
   <div class="bar" role="group" aria-label="Filter jenis kata">${types.map(([t,l])=>`<button class="chip" data-f="${t}" aria-pressed="${vocabState.filter===t}">${l}</button>`).join("")}</div>
-  <div class="vocab">${list.map(w=>`<button class="vw ${vocabState.hide?"hide":""}" data-reveal><span class="k">${esc(w.k)}</span><span class="m">${esc(w.i)}</span><span class="tag">${TYPE_LABEL[w.t]}</span>${miss[w.k]?'<span class="flag" title="sering salah"></span>':""}</button>`).join("")}</div>`;
+  <div class="vocab">${list.map(w=>`<button class="vw ${vocabState.hide?"hide":""}" data-reveal><span class="k">${esc(w.k)}</span><span class="m">${esc(w.i)}</span><span class="tag">${TYPE_LABEL[w.t]}</span>${miss[w.k]?'<span class="flag" title="sering salah"></span>':""}</button>`).join("")}</div>
+  ${siteFoot()}`;
 }
 
 function startQuest(n){
@@ -677,7 +749,7 @@ function startQuest(n){
   S={n,words,stage:"intro1",q1:genStage1(n,words),q2:null,i:0,first:0,total:0,missed:{},cur:null};
   renderQuest();
 }
-function newCur(){S.cur={tries:0,solved:false,bad:new Set(),input:"",lastWrong:null,hint:false,reveal:false}}
+function newCur(){S.cur={tries:0,solved:false,bad:new Set(),input:"",lastWrong:null,hints:0,skipAsk:false,reveal:false}}
 function curQ(){return (S.stage==="s1"?S.q1:S.q2)[S.i]}
 
 function renderQuest(){
@@ -686,13 +758,13 @@ function renderQuest(){
   if(S.stage==="intro1"){
     $app.innerHTML=head+`<div class="qcard"><span class="label">Daily quest · kata hari ini</span><h2>Kenali 10 kata ini dulu</h2>
       <div class="words10">${S.words.map(w=>`<div><span class="k">${esc(w.k)}</span><span class="muted small">${esc(w.i)}</span></div>`).join("")}</div>
-      <div class="foot"><span class="muted small">Setelah ini: 10 soal pilihan ganda.</span><button class="btn" data-act="begin1">Mulai tahap 1</button></div></div>`;
+      <div class="foot"><span class="muted small">Setelah ini: 10 soal pilihan ganda.</span><button class="btn" data-act="begin1">Mulai tahap 1</button></div></div>`+siteFoot();
     return;
   }
   if(S.stage==="intro2"){
     $app.innerHTML=head+`<div class="qcard"><span class="label">Tahap 2 · gabungan</span><h2>Sekarang kata-katanya digabung</h2>
       <p class="muted">Kamu akan menyusun kata benda dengan kata kerja atau sifat dalam kalimat pendek. Tiap kata muncul maksimal 3 kali. 7 soal pilihan ganda, lalu 5 soal ketik. Soal ketik tidak bisa dilewati sampai jawabanmu benar.</p>
-      <div class="foot"><span></span><button class="btn" data-act="begin2">Mulai tahap 2</button></div></div>`;
+      <div class="foot"><span></span><button class="btn" data-act="begin2">Mulai tahap 2</button></div></div>`+siteFoot();
     return;
   }
   if(S.stage==="done"){renderDone(head);return}
@@ -710,7 +782,6 @@ function renderQuest(){
         return `<button class="opt ${isBad?"bad":""} ${isOk?"ok":""}" data-opt="${i}" ${isBad||cur.solved?"disabled":""}>
           <span class="n">${i+1}</span><span class="t ${kor?"ko":""}">${esc(o.text)}</span><span>${isOk?ICON_OK:isBad?ICON_BAD:""}</span></button>`}).join("")}</div>`;
   }else{
-    const keys=q.comps.map(k=>{const w=wordOf(S.n,k);return w?`<span class="ko">${esc(k)}</span> (${esc(w.i)})`:esc(k)}).join(" · ");
     let mine="";
     if(cur.lastWrong&&!cur.solved){
       const r=lcsMark(cur.lastWrong,norm(q.answer));
@@ -722,7 +793,11 @@ function renderQuest(){
       <div class="field"><input id="ans" class="${cur.solved?"ok":cur.lastWrong?"bad":""}" lang="ko" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="한국어로 입력" value="${esc(cur.input)}" ${cur.solved?"readonly":""} aria-label="Jawaban bahasa Korea">
         <button class="btn" data-act="check" ${cur.solved?"disabled":""}>Periksa</button></div>
       ${mine}
-      ${cur.tries>=2&&!cur.solved?`<div class="note">${cur.hint?`<b>Kata kunci:</b> ${keys}`:`<button class="chip" data-act="hint">Tampilkan kata kunci</button>`}</div>`:""}
+      ${!cur.solved?`<div class="hintrow"><button class="chip" id="hintBtn" type="button" data-act="hint" aria-label="Lihat hint, tampil 3 detik" aria-describedby="hintBox"><span id="hintIcon">${EYE_OFF}</span><span id="hintLbl">${hintLabel(cur)}</span></button>
+        <button class="linkbtn" type="button" data-act="skipask">Tidak pakai keyboard Hangeul</button></div>
+        <div class="hintbox" id="hintBox" hidden aria-live="polite"></div>
+        ${cur.skipAsk?`<div class="skipnote"><p class="small">Akhiri daily quest sekarang? Skor akhir tetap dihitung dari semua soal, dan soal yang belum dikerjakan dihitung belum benar.</p>
+          <div class="bar" style="margin-top:10px"><button class="btn ghost" type="button" data-act="skipyes">Ya, akhiri sesi</button><button class="chip" type="button" data-act="skipno">Lanjut mengetik</button></div></div>`:""}`:""}
       ${cur.tries>=4&&!cur.solved?`<div class="note">${cur.reveal?`Jawabannya: <b class="ko">${esc(q.answer)}</b>. Ketik ulang sendiri untuk lanjut.`:`<button class="chip" data-act="reveal">Lihat jawaban, lalu ketik ulang</button>`}</div>`:""}
       ${cur.solved?`<div class="note ko" style="font-size:1.1rem">${esc(q.answer)}</div>`:""}`;
   }
@@ -732,7 +807,7 @@ function renderQuest(){
     <div class="qcard"><div class="foot"><span class="label">Tahap ${stageNo} · soal ${S.i+1} / ${total}</span><span class="label">${q.kind==="mc"?"Pilihan ganda":"Esai"}</span></div>
     ${body}${fb}
     <div class="foot"><span class="muted small">${q.kind==="mc"?"Tekan 1 sampai 4 untuk memilih.":"Tekan Enter untuk memeriksa."}</span>
-      <button class="btn" data-act="next" ${cur.solved?"":"disabled"}>${isLast?"Selesai":"Lanjut"}</button></div></div>`;
+      <button class="btn" data-act="next" ${cur.solved?"":"disabled"}>${isLast?"Selesai":"Lanjut"}</button></div></div>`+siteFoot();
   if(q.kind==="typed"&&!cur.solved){const el=document.getElementById("ans");if(el){el.focus();el.setSelectionRange(el.value.length,el.value.length)}}
 }
 
@@ -760,22 +835,26 @@ function next(){
   }
   renderQuest();
 }
-function finish(){
+function finish(skip){
   const n=S.n,miss=store.get("hg_miss_"+n,{});
-  const seen=new Set([...S.words.map(w=>w.k),...S.q2.flatMap(q=>q.comps)]);
+  // Bila sesi diakhiri di soal ketik, hanya soal yang sudah dikerjakan yang memengaruhi bobot kata
+  const answered=skip?S.q2.slice(0,S.i):S.q2;
+  const seen=new Set([...S.words.map(w=>w.k),...answered.flatMap(q=>q.comps),...Object.keys(S.missed)]);
   seen.forEach(k=>{if(S.missed[k])miss[k]=Math.min(5,(miss[k]||0)+1);else if(miss[k])miss[k]=miss[k]-1;if(!miss[k])delete miss[k]});
   store.set("hg_miss_"+n,miss);
   const d=store.get("hg_done_"+n,{count:0});d.count++;d.last=todayStr();d.dayCount=(d.day===todayStr()?(d.dayCount||0):0)+1;d.day=todayStr();store.set("hg_done_"+n,d);
-  S.stage="done";renderQuest();
+  S.skipped=!!skip;S.stage="done";renderQuest();
 }
 function renderDone(head){
   const n=S.n;
   const ms=Object.keys(S.missed).map(k=>wordOf(n,k)).filter(Boolean);
-  $app.innerHTML=head+`<div class="qcard"><span class="label">Sesi selesai</span>
+  $app.innerHTML=head+`<div class="qcard"><span class="label">${S.skipped?"Sesi diakhiri":"Sesi selesai"}</span>
     <div><span class="score">${S.first}</span><span class="muted"> / ${10+Q2} soal benar pada percobaan pertama</span></div>
+    <div class="cheer">${cheerFor(Math.round(S.first/(10+Q2)*100))}</div>
+    ${S.skipped?`<div class="skipnote">Its okay, nanti tambahkan keyboard korea di pengaturan ya kak!</div>`:""}
     ${ms.length?`<h3>Kata yang perlu diulang</h3><ul class="miss">${ms.map(w=>`<li><span class="ko" style="font-size:1.15rem">${esc(w.k)}</span><span class="muted">${esc(w.i)}</span></li>`).join("")}</ul>
       <p class="small muted">Kata ini akan lebih sering muncul di sesi berikutnya.</p>`:`<p>Semua kata benar. Sesi berikutnya memilih kata lain.</p>`}
-    <div class="foot"><button class="btn ghost" data-go="bab${n}">Lihat kosakata</button><button class="btn" data-act="again">Sesi baru</button></div></div>`;
+    <div class="foot"><button class="btn ghost" data-go="bab${n}">Lihat kosakata</button><button class="btn" data-act="again">Sesi baru</button></div></div>`+siteFoot();
 }
 
 document.addEventListener("click",e=>{
@@ -791,13 +870,17 @@ document.addEventListener("click",e=>{
     else if(a==="begin2"){S.stage="s2";S.i=0;newCur();renderQuest()}
     else if(a==="check")checkTyped();
     else if(a==="next")next();
-    else if(a==="hint"){S.cur.hint=true;S.cur.input=(document.getElementById("ans")||{}).value||"";renderQuest()}
+    else if(a==="skipask"){saveInput();S.cur.skipAsk=true;renderQuest()}
+    else if(a==="skipno"){saveInput();S.cur.skipAsk=false;renderQuest()}
+    else if(a==="skipyes")finish(true);
+    else if(a==="hint")showHint();
     else if(a==="reveal"){S.cur.reveal=true;S.cur.input="";S.cur.lastWrong=null;renderQuest()}
     else if(a==="again")startQuest(S.n);
   }
 });
 document.addEventListener("keydown",e=>{
   if(!S||(S.stage!=="s1"&&S.stage!=="s2"))return;
+  if(e.target&&e.target.id==="hintBtn")return;
   const q=curQ();
   if(q.kind==="mc"&&/^[1-4]$/.test(e.key)&&!e.ctrlKey&&!e.metaKey){pickOpt(+e.key-1);return}
   if(e.key==="Enter"){e.preventDefault();S.cur.solved?next():(q.kind==="typed"&&checkTyped())}
