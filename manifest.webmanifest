@@ -1,11 +1,11 @@
 {
- "name": "Bab 5-Bab 10 \u00b7 Latihan Hangugo",
- "short_name": "Hangugo",
+ "name": "Kosakata EPS",
+ "short_name": "Kosakata EPS",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
  "orientation": "portrait",
- "background_color": "#EEF1F5",
+ "background_color": "#F4F6FB",
  "theme_color": "#2748C4",
  "lang": "id",
  "icons": [
