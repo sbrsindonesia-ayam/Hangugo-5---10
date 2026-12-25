@@ -176,10 +176,10 @@ button{font:inherit;color:inherit;cursor:pointer}
 .subbtn[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 .subbtn[aria-pressed="true"] small{color:inherit;opacity:.85}
 .subbtn.all{grid-column:1/-1}
-.cheerbox{position:relative;width:100%;max-width:420px;margin:0 auto;container-type:inline-size}
+.cheerbox{position:relative;width:100%;max-width:230px;margin:0 auto;container-type:inline-size}
 .cheerbox img{display:block;width:100%;height:auto}
-.cheertxt{position:absolute;left:46.5%;top:29%;width:47.5%;height:44%;margin:0;display:flex;align-items:center;justify-content:center;text-align:center;color:#141C2B;font-family:var(--font-head);font-weight:700;font-size:4.9cqw;line-height:1.25;overflow-wrap:anywhere}
-.cheertxt.long{font-size:4.1cqw}
+.cheertxt{position:absolute;left:46.5%;top:29%;width:47.5%;height:44%;margin:0;display:flex;align-items:center;justify-content:center;text-align:center;color:#141C2B;font-family:var(--font-head);font-weight:700;font-size:5.2cqw;line-height:1.25;overflow-wrap:anywhere}
+.cheertxt.long{font-size:4.4cqw}
 #bottom:empty{display:none}
 .backbtn{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--surface);display:grid;place-items:center;flex:none}
 .pbadge{display:inline-block;background:var(--bad-bg);color:var(--bad);font-weight:700;border-radius:8px;padding:2px 8px;font-size:.85rem}
@@ -226,6 +226,17 @@ button{font:inherit;color:inherit;cursor:pointer}
 .fchips span{font-size:.75rem;background:var(--surface2);border-radius:999px;padding:2px 8px}
 .farrow{align-self:center;color:var(--accent);display:grid;place-items:center}
 @media (max-width:440px){.frow{grid-template-columns:minmax(0,1fr)}.farrow{transform:rotate(90deg);justify-self:center}}
+
+.slot{min-height:68px;border:2px dashed var(--line);border-radius:16px;padding:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--surface)}
+.slot.ok{border:2px solid var(--ok);background:var(--ok-bg)} .slot.bad{border:2px solid var(--bad)}
+.slotph{color:var(--muted);font-size:.9rem}
+.bank{display:flex;flex-wrap:wrap;gap:8px}
+.tok{font:inherit;font-family:var(--font-ko);font-size:1.15rem;min-height:46px;padding:8px 14px;border-radius:12px;border:2px solid var(--line);border-bottom-width:4px;background:var(--surface);color:var(--ink);cursor:pointer}
+.tok:active:not(:disabled){transform:translateY(2px);border-bottom-width:2px}
+.tok.bad{border-color:var(--bad);background:var(--bad-bg);color:var(--bad)}
+.tok.used{background:var(--surface2);border-style:dashed;color:transparent;cursor:default}
+.slot .tok:disabled{opacity:1;color:var(--ink)}
+#confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:60}
 </style>
 
 
@@ -1413,7 +1424,8 @@ const GRAM={
  ex:[["가: 여기에서 약국까지 얼마나 걸려요?","A: Dari sini ke apotek berapa lama?"],["나: 15분쯤 걸려요.","B: Sekitar 15 menit."]]}
 ]};
 
-const GQ=8; // soal latihan tata bahasa: 4 pilihan ganda + 4 ketik
+const NQ1=5, Q2=5, MC2=2; // total 10 soal: 5 kenalan kata + 5 susun kalimat (2 pilihan ganda + 3 susun kata)
+const GQ=10; // latihan tata bahasa: 5 pilihan ganda + 5 susun kata
 //#LOGIC
 const CH={};
 for(const n in RAW){
@@ -1433,7 +1445,7 @@ function pickWords(n,miss,exclude){
   const ex=exclude||new Set();
   const pool=CH[n].words.filter(w=>!ex.has(w.k)).map(w=>({w,wt:(/n$/.test(w.t)&&w.t!=="n"?0.5:1)*(1+1.5*((miss&&miss[w.k])||0))}));
   const out=[];
-  while(out.length<10&&pool.length){
+  while(out.length<NQ1&&pool.length){
     const tot=pool.reduce((s,p)=>s+p.wt,0);let r=Math.random()*tot,idx=0;
     for(;idx<pool.length;idx++){r-=pool[idx].wt;if(r<=0)break}
     idx=Math.min(idx,pool.length-1);out.push(pool.splice(idx,1)[0].w);
@@ -1476,23 +1488,30 @@ function genDynNums(){
   }
   return out;
 }
-const Q2=12; // soal tahap 2: 7 pilihan ganda + 5 ketik
+
 function genStage2(n,sessionWords){
   const ch=CH[n],sess=new Set(sessionWords.map(w=>w.k));
   const pool=[...ch.combos,...(n==9?genDynNums():[])];
   const sorted=pool.map(c=>({c,s:c.comps.filter(x=>sess.has(x)).length+Math.random()*0.9+(c.mcOnly?0.6:0)})).sort((a,b)=>b.s-a.s).map(x=>x.c);
   const cnt={},picked=[];let mcN=0;
-  const ok=c=>c.comps.every(k=>(cnt[k]||0)<3)&&(!c.mcOnly||mcN<2), add=c=>{picked.push(c);if(c.mcOnly)mcN++;c.comps.forEach(k=>cnt[k]=(cnt[k]||0)+1)};
+  const ok=c=>c.comps.every(k=>(cnt[k]||0)<3)&&(!c.mcOnly||mcN<1), add=c=>{picked.push(c);if(c.mcOnly)mcN++;c.comps.forEach(k=>cnt[k]=(cnt[k]||0)+1)};
   for(const c of sorted){if(picked.length>=Q2)break;if(ok(c))add(c)}
   let relaxed=false;
   if(picked.length<Q2){relaxed=true;
     for(const c of shuffle(sorted.filter(c=>!picked.includes(c)&&!c.mcOnly))){if(picked.length>=Q2)break;add(c)}}
-  const shP=shuffle(picked),mcs=shP.filter(c=>c.mcOnly),oth=shP.filter(c=>!c.mcOnly),need=7-mcs.length;
-  const ordered=[...shuffle([...mcs,...oth.slice(0,need)]),...shuffle(oth.slice(need))];
+  const canBuild=c=>!c.mcOnly&&tokensOf(c.ko,!!c.num).length>=2;
+  // pastikan minimal (Q2-MC2) kalimat berisi 2+ kata untuk soal susun kata
+  for(const c of shuffle(sorted.filter(c=>canBuild(c)&&!picked.includes(c)))){
+    if(picked.filter(canBuild).length>=Q2-MC2)break;
+    const vi=picked.findIndex(x=>!canBuild(x)&&!x.mcOnly);if(vi<0)break;picked.splice(vi,1,c);
+  }
+  const shP=shuffle(picked);
+  const el=shP.filter(canBuild),buildN=Math.min(Q2-MC2,el.length),bset=new Set(el.slice(0,buildN));
+  const ordered=[...shuffle(shP.filter(c=>!bset.has(c))),...shuffle([...bset])];
   const qs=ordered.map((c,i)=>{
-    const typed=i>=7;
+    const build=bset.has(c);
     const base={key:c.ko,comps:c.comps,prompt:c.id,answer:c.ko,num:!!c.num,alts:c.alts||[]};
-    if(typed)return {...base,kind:"typed"};
+    if(build)return {...base,kind:"build",prompt:c.num?c.id.replace(/^Tulis angka/,"Susun angka"):c.id,bank:makeBank(c,pool,!!c.num)};
     if(c.wrong&&c.wrong.length>=3)return {...base,kind:"mc",dir:"id2ko",opts:shuffle([{text:c.ko,correct:true},...c.wrong.slice(0,3).map(t=>({text:t,correct:false}))])};
     const sameKind=pool.filter(x=>x.ko!==c.ko&&!!x.num===!!c.num&&!x.mcOnly);
     const share=shuffle(sameKind.filter(x=>x.comps.some(k=>c.comps.includes(k))));
@@ -1504,13 +1523,37 @@ function genStage2(n,sessionWords){
   qs.relaxed=relaxed;
   return qs;
 }
+// ===== Susun kata =====
+function tokensOf(ans,num){
+  const out=[];
+  String(ans).trim().split(/\s+/).forEach(p=>{
+    if(num&&/^[일이삼사오육칠팔구십백천만]+$/.test(p))out.push(...p.match(/[일이삼사오육칠팔구]?[십백천만]|[일이삼사오육칠팔구]/g));
+    else out.push(p);
+  });
+  return out;
+}
+const FLIP={"은":"는","는":"은","을":"를","를":"을","이":"가","가":"이","과":"와","와":"과"};
+function makeBank(c,pool,num){
+  const toks=tokensOf(c.ko,num),have=new Set(toks),cand=[];
+  if(num){
+    const pcs=[];["이","삼","사","오","육","칠","팔","구"].forEach(d=>["십","백","천","만"].forEach(u=>pcs.push(d+u)));
+    cand.push(...shuffle(pcs));
+  }else{
+    (c.alts||[]).forEach(a=>tokensOf(a,false).forEach(t=>cand.push(t)));
+    shuffle(toks).forEach(t=>{const l=t[t.length-1];if(t.length>=2&&FLIP[l])cand.push(t.slice(0,-1)+FLIP[l])});
+    shuffle(pool.filter(x=>x.ko!==c.ko&&!x.num)).slice(0,6).forEach(x=>tokensOf(x.ko,false).forEach(t=>cand.push(t)));
+  }
+  const ds=[];
+  for(const t of cand){if(!have.has(t)&&!ds.includes(t)){ds.push(t);if(ds.length>=(toks.length>=5?3:2))break}}
+  return shuffle([...toks,...ds]);
+}
 function genGram(n){
   const by={};CH[n].gcombos.forEach(c=>(by[c.gp]=by[c.gp]||[]).push(c));
   const gs=shuffle(Object.keys(by)).map(k=>shuffle(by[k])),picked=[];
   while(picked.length<GQ&&gs.some(g=>g.length))for(const g of gs){if(g.length&&picked.length<GQ)picked.push(g.shift())}
   return shuffle(picked).map((c,i)=>{
     const base={key:c.ko,comps:c.comps,prompt:c.id,answer:c.ko,num:false,alts:c.alts||[],gp:c.gp};
-    return i<GQ/2?{...base,kind:"mc",dir:"id2ko",opts:shuffle([{text:c.ko,correct:true},...c.wrong.slice(0,3).map(t=>({text:t,correct:false}))])}:{...base,kind:"typed"};
+    return i<GQ/2?{...base,kind:"mc",dir:"id2ko",opts:shuffle([{text:c.ko,correct:true},...c.wrong.slice(0,3).map(t=>({text:t,correct:false}))])}:{...base,kind:"build",bank:makeBank(c,CH[n].gcombos,false)};
   });
 }
 function lcsMark(user,ans){
@@ -1568,9 +1611,9 @@ function toast(m){let t=document.getElementById("toast");if(!t){t=document.creat
 function sfx(kind){
   if(!SOUND)return;
   try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();
-    const t0=AC.currentTime,notes=kind==="ok"?[[660,0],[880,.11]]:[[200,0],[150,.13]];
-    notes.forEach(([f,d])=>{const o=AC.createOscillator(),g=AC.createGain();o.type=kind==="ok"?"sine":"square";o.frequency.value=f;
-      g.gain.setValueAtTime(0,t0+d);g.gain.linearRampToValueAtTime(kind==="ok"?.18:.09,t0+d+.01);g.gain.exponentialRampToValueAtTime(.001,t0+d+.2);
+    const t0=AC.currentTime,notes=kind==="ok"?[[660,0],[880,.11]]:kind==="tap"?[[520,0]]:[[200,0],[150,.13]];
+    notes.forEach(([f,d])=>{const o=AC.createOscillator(),g=AC.createGain();o.type=kind==="bad"?"square":"sine";o.frequency.value=f;
+      g.gain.setValueAtTime(0,t0+d);g.gain.linearRampToValueAtTime(kind==="ok"?.18:kind==="tap"?.06:.09,t0+d+.01);g.gain.exponentialRampToValueAtTime(.001,t0+d+.2);
       o.connect(g);g.connect(AC.destination);o.start(t0+d);o.stop(t0+d+.22)})}catch(e){}
 }
 function loadVoices(){try{voiceKo=speechSynthesis.getVoices().find(v=>/^ko/i.test(v.lang))||null}catch(e){}}
@@ -1590,7 +1633,7 @@ function speakKo(text,manual){
   }catch(e){if(manual)toast("Suara tidak bisa diputar di perangkat ini.")}
 }
 const spkBtn=t=>`<button class="spk" data-say="${esc(t)}" aria-label="Dengarkan ${esc(t)}" title="Dengarkan">${I_SPK}</button>`;
-const koOf=q=>q.kind==="typed"?q.answer:(q.dir==="ko2id"?q.prompt:(q.opts.find(o=>o.correct)||{}).text);
+const koOf=q=>q.kind==="build"?q.answer:(q.dir==="ko2id"?q.prompt:(q.opts.find(o=>o.correct)||{}).text);
 const I_BACK='<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const backTop=title=>`<div class="trow"><button class="backbtn" data-go="" aria-label="Kembali ke beranda">${I_BACK}</button><div class="brand"><span>${esc(title)}</span></div>
   <div class="bar" style="flex:none;flex-wrap:nowrap">${sndBtn()}<button class="iconbtn" data-act="help" aria-label="Cara kerja">${I_HELP}</button></div></div>`;
@@ -1625,7 +1668,7 @@ function viewHome(){
     <div class="ctahead">${I_BOLT}<span class="label">Daily quest · disarankan Bab ${n}</span></div>
     <h2>Ayo mulai daily quest untuk pembelajaran harianmu</h2>
     <p class="ctahint">${esc(c.title)} · <span class="ko">${esc(c.ko)}</span></p>
-    <div class="ctachips"><span>${10+Q2} soal</span><span>kata acak tiap sesi</span><span>${dn?"Hari ini: "+dn+" sesi":"Belum main hari ini"}</span></div>
+    <div class="ctachips"><span>${NQ1+Q2} soal</span><span>kata acak tiap sesi</span><span>${dn?"Hari ini: "+dn+" sesi":"Belum main hari ini"}</span></div>
     <button class="go" data-go="bab${n}-quest"><span>Mulai quis acak</span>${I_ARROW}</button>
   </section>
   <div><span class="label">Pilih Bab untuk memulai</span></div>
@@ -1705,8 +1748,8 @@ function openSheet(html){$sheet.innerHTML=`<div class="sheetbg" data-act="sheetc
 function closeSheet(){$sheet.innerHTML=""}
 function helpSheet(){
   openSheet(`<h3>Cara kerja daily quest</h3><ol>
-    <li><b>Kenalan kata:</b> lihat 10 kata acak hari ini, lalu 10 soal pilihan ganda. Tombol Lanjut baru aktif kalau jawabanmu benar.</li>
-    <li><b>Susun kalimat:</b> 12 soal kalimat gabungan. 7 soal pilihan ganda, lalu 5 soal <b>ketik jawabanmu</b> yang tidak bisa dilewati sebelum benar.</li>
+    <li><b>Kenalan kata:</b> lihat ${NQ1} kata acak hari ini, lalu ${NQ1} soal pilihan ganda. Tombol Lanjut baru aktif kalau jawabanmu benar.</li>
+    <li><b>Susun kalimat:</b> ${Q2} soal kalimat gabungan. ${MC2} soal pilihan ganda, lalu ${Q2-MC2} soal <b>susun kata</b> dari kata-kata yang tersedia (tidak bisa dilewati sebelum benar).</li>
     <li>Kata yang sering salah akan lebih sering muncul di sesi berikutnya.</li>
     <li><b>Titik di daftar kata:</b> hijau = lancar (benar di percobaan pertama), merah = perlu diulang, lingkaran kosong = belum dipelajari. Tanda ✓ di bab berarti sudah pernah menyelesaikan daily quest.</li>
     <li><b>Tata bahasa:</b> dari bab 11, tombol <b>Tata bahasa</b> di kanan atas halaman bab berisi materi dan latihannya.</li></ol>
@@ -1724,7 +1767,7 @@ const hintLabel=cur=>cur.hints>=2?"Hint habis":"Hint ("+(2-cur.hints)+")";
 const keysFor=q=>q.comps.map(k=>{const w=wordOf(S.n,k);return w?`<span class="ko">${esc(k)}</span> (${esc(w.i)})`:esc(k)}).join(" · ");
 function showHint(){
   if(!S||S.stage!=="s2")return;
-  const q=curQ();if(!q||q.kind!=="typed"||S.cur.solved)return;
+  const q=curQ();if(!q||q.kind!=="build"||S.cur.solved)return;
   const btn=document.getElementById("hintBtn"),box=document.getElementById("hintBox"),lbl=document.getElementById("hintLbl"),ic=document.getElementById("hintIcon");
   if(!btn||!box||!lbl||!ic||btn.classList.contains("open"))return;
   let html;
@@ -1743,7 +1786,6 @@ function cheerFor(p){
   if(p>=50)return "Ayo kak, main daily quest lagi 👍🏻";
   return "Tetap semangat ya kak, aku yakin kamu bisa, aku tunggu disini 🌈";
 }
-const saveInput=()=>{const el=document.getElementById("ans");if(el&&S&&S.cur)S.cur.input=el.value};
 
 /* ===== Quest ===== */
 function startQuest(n){
@@ -1751,7 +1793,7 @@ function startQuest(n){
   const prev=store.get("hg_last_"+n,[]);
   const words=pickWords(n,miss,new Set(prev.filter(k=>!miss[k])));
   store.set("hg_last_"+n,words.map(w=>w.k));
-  S={n,words,stage:"intro1",q1:genStage1(n,words),q2:null,i:0,n1:10,totalQ:10+Q2,first:0,total:0,missed:{},cur:null};
+  S={n,words,stage:"intro1",q1:genStage1(n,words),q2:null,i:0,n1:NQ1,totalQ:NQ1+Q2,first:0,total:0,missed:{},cur:null};
   renderQuest();
 }
 function startGram(n){
@@ -1777,9 +1819,9 @@ function finishMarathon(skip){
   Object.keys(by).forEach(n=>{const miss=store.get("hg_miss_"+n,{}),ws=store.get("hg_ws_"+n,{});
     by[n].forEach(k=>{ws[k]=S.mm[n+"|"+k]?0:1;if(S.mm[n+"|"+k])miss[k]=Math.min(5,(miss[k]||0)+1);else if(miss[k]){miss[k]--;if(!miss[k])delete miss[k]}});
     store.set("hg_miss_"+n,miss);store.set("hg_ws_"+n,ws)});
-  S.ended=!!skip;S.skipped=false;S.stage="done";renderQuest();
+  S.ended=!!skip;S.skipped=false;S.stage="done";renderQuest();if(!skip)confetti(S.first/Math.max(1,S.totalQ))
 }
-function newCur(){S.cur={tries:0,solved:false,bad:new Set(),input:"",lastWrong:null,hints:0,skipAsk:false,reveal:false}}
+function newCur(){S.cur={tries:0,solved:false,bad:new Set(),input:"",lastWrong:null,hints:0,skipAsk:false,reveal:false,placed:[],wrongPos:null}}
 function curQ(){return (S.stage==="s1"?S.q1:S.q2)[S.i]}
 const questTop=(pct,label)=>`<div class="trow"><button class="iconbtn" data-act="exit" aria-label="Keluar dari quest">${I_X}</button>
   <div class="tprog" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(pct)}"><i style="width:${pct}%"></i></div>
@@ -1794,19 +1836,19 @@ function renderQuest(){
     return;
   }
   if(S.stage==="intro1"){
-    setShell(questTop(0,"Bab "+n),`<div class="bar" style="justify-content:space-between"><span class="label">Kenalan kata</span><button class="chip" data-act="reshuffle" aria-label="Acak ulang kata">${I_SHUF} Acak ulang</button></div><h2>Kenali 10 kata ini dulu</h2>
+    setShell(questTop(0,"Bab "+n),`<div class="bar" style="justify-content:space-between"><span class="label">Kenalan kata</span><button class="chip" data-act="reshuffle" aria-label="Acak ulang kata">${I_SHUF} Acak ulang</button></div><h2>Kenali ${NQ1} kata ini dulu</h2>
       <div class="words10">${S.words.map(w=>`<div><span class="wcol"><span class="k">${esc(w.k)}</span><span class="muted small">${esc(w.i)}</span></span>${spkBtn(w.k)}</div>`).join("")}</div>`,
-      `<p class="hintline">Setelah ini: 10 soal pilihan ganda.</p><button class="bigbtn" data-act="begin1">Mulai kenalan kata</button>`);
+      `<p class="hintline">Setelah ini: ${NQ1} soal pilihan ganda.</p><button class="bigbtn" data-act="begin1">Mulai kenalan kata</button>`);
     return;
   }
   if(S.stage==="intro2"){
-    setShell(questTop(10/S.totalQ*100,"Bab "+n),`<span class="label">Susun kalimat</span><h2>Sekarang kata-katanya digabung</h2>
-      <p class="muted">Kamu akan menyusun kata benda dengan kata kerja atau sifat dalam kalimat pendek. Tiap kata muncul maksimal 3 kali. 7 soal pilihan ganda, lalu 5 soal ketik jawabanmu yang tidak bisa dilewati sampai benar.</p>`,
+    setShell(questTop(S.n1/S.totalQ*100,"Bab "+n),`<span class="label">Susun kalimat</span><h2>Sekarang kata-katanya digabung</h2>
+      <p class="muted">Kamu akan menyusun kata benda dengan kata kerja atau sifat dalam kalimat pendek. Tiap kata muncul maksimal 3 kali. ${MC2} soal pilihan ganda, lalu ${Q2-MC2} soal <b>susun kata</b>: ketuk kata-kata yang tersedia sampai kalimatnya benar.</p>`,
       `<button class="bigbtn" data-act="begin2">Mulai susun kalimat</button>`);
     return;
   }
   if(S.stage==="done"){renderDone();return}
-  const q=curQ(),cur=S.cur,stageNo=S.stage==="s1"?1:2,total=stageNo===1?S.n1:S.q2.length,mcN=S.gram?GQ/2:7;
+  const q=curQ(),cur=S.cur,stageNo=S.stage==="s1"?1:2,total=stageNo===1?S.n1:S.q2.length,mcN=S.gram?GQ/2:MC2;
   const pct=((stageNo===1?0:S.n1)+S.i+(cur.solved?1:0))/S.totalQ*100;
   const isLast=S.stage==="s2"&&S.i===S.q2.length-1;
   let body="";
@@ -1820,37 +1862,31 @@ function renderQuest(){
         return `<button class="opt ${isBad?"bad":""} ${isOk?"ok":""}" data-opt="${i}" ${isBad||cur.solved?"disabled":""}>
           <span class="n">${i+1}</span><span class="t ${kor?"ko":""}">${esc(o.text)}</span><span>${isOk?ICON_OK:isBad?ICON_BAD:""}</span></button>`}).join("")}</div>`;
   }else{
-    let mine="";
-    if(cur.lastWrong&&!cur.solved){
-      const r=lcsMark(cur.lastWrong,norm(q.answer));
-      mine=(cur.partikel?`<div><span class="pbadge">Salah partikel</span> <span class="small muted">Kata-katanya sudah benar, hanya partikelnya yang keliru.</span></div>`:"")+`<div class="mine" aria-label="Jawabanmu dengan bagian yang salah ditandai">${r.chars.map((ch,i)=>r.keep[i]?esc(ch):`<b>${esc(ch)}</b>`).join("")}</div>
-        <p class="small muted">Bagian merah tidak cocok${r.missing>0?`, dan masih ada ${r.missing} huruf yang kurang`:""}. Jawabanmu tetap di kolom, cukup perbaiki bagian yang salah.</p>`;
-    }
-    body=`<span class="label">Ketik jawabanmu · soal ${S.i-mcN+1} dari ${S.q2.length-mcN}</span>
+    const toks=tokensOf(q.answer,q.num),placed=cur.placed;
+    const wp=cur.wrongPos&&!cur.solved?cur.wrongPos:null;
+    body=`<span class="label">Susun kata · soal ${S.i-mcN+1} dari ${S.q2.length-mcN}</span>
       <div class="prompt id">${esc(q.prompt)}</div>
-      <div class="field"><input id="ans" class="${cur.solved?"ok":cur.lastWrong?"bad":""}" lang="ko" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="한국어로 입력" oninput="this.classList.remove('bad')" value="${esc(cur.input)}" ${cur.solved?"readonly":""} aria-label="Jawaban bahasa Korea"></div>
-      ${mine}
+      ${cur.partikel&&!cur.solved?`<div><span class="pbadge">Salah partikel</span> <span class="small muted">Kata-katanya sudah benar, hanya partikelnya yang keliru.</span></div>`:""}
+      <div class="slot ${cur.solved?"ok":wp?"bad":""}" id="slot" aria-label="Kalimat yang kamu susun">${placed.length?placed.map((bi,pi)=>`<button class="tok ko ${wp&&wp[pi]?"bad":""}" data-pl="${pi}" ${cur.solved?"disabled":""}>${esc(q.bank[bi])}</button>`).join(""):'<span class="slotph">Ketuk kata di bawah untuk menyusun</span>'}</div>
+      <div class="bank" aria-label="Kata yang tersedia">${q.bank.map((t,i)=>`<button class="tok ko ${placed.includes(i)?"used":""}" data-tok="${i}" ${placed.includes(i)||cur.solved?"disabled":""}>${esc(t)}</button>`).join("")}</div>
       ${!cur.solved?`<div class="hintrow"><button class="chip" id="hintBtn" type="button" data-act="hint" aria-label="Lihat hint, tampil 3 detik" aria-describedby="hintBox"><span id="hintIcon">${EYE_OFF}</span><span id="hintLbl">${hintLabel(cur)}</span></button>
-        <button class="linkbtn" type="button" data-act="skipask">Tidak pakai keyboard Hangeul</button></div>
-        <div class="hintbox" id="hintBox" hidden aria-live="polite"></div>
-        ${cur.skipAsk?`<div class="skipnote"><p class="small">Akhiri daily quest sekarang? Skor akhir tetap dihitung dari semua soal, dan soal yang belum dikerjakan dihitung belum benar.</p>
-          <div class="btnrow"><button class="minibtn" type="button" data-act="skipyes">Ya, akhiri sesi</button><button class="chip" type="button" data-act="skipno">Lanjut mengetik</button></div></div>`:""}`:""}
-      ${cur.tries>=4&&!cur.solved?`<div class="note">${cur.reveal?`Jawabannya: <b class="ko">${esc(q.answer)}</b>. Ketik ulang sendiri untuk lanjut.`:`<button class="chip" data-act="reveal">Lihat jawaban, lalu ketik ulang</button>`}</div>`:""}`;
+        ${placed.length?`<button class="linkbtn" type="button" data-act="clear">Hapus semua</button>`:""}</div>
+        <div class="hintbox" id="hintBox" hidden aria-live="polite"></div>`:""}
+      ${cur.tries>=4&&!cur.solved?`<div class="note">${cur.reveal?`Jawabannya: <b class="ko">${esc(q.answer)}</b>. Susun ulang sendiri untuk lanjut.`:`<button class="chip" data-act="reveal">Lihat jawaban, lalu susun ulang</button>`}</div>`:""}`;
   }
   // Panel bawah: umpan balik hijau/merah + tombol aksi
   let fb,cls="",btn;
   if(cur.solved){
     cls="ok";
-    fb=`<div class="fbrow">${ICON_OK}<span>Benar${cur.tries===0?"":" (setelah "+cur.tries+" kali salah)"}</span>${q.kind==="typed"?`<span class="ko" style="margin-left:auto;font-weight:500">${esc(q.answer)}</span>`:`<span style="margin-left:auto"></span>`}${spkBtn(koOf(q))}</div>`;
+    fb=`<div class="fbrow">${ICON_OK}<span>Benar${cur.tries===0?"":" (setelah "+cur.tries+" kali salah)"}</span>${q.kind==="build"?`<span class="ko" style="margin-left:auto;font-weight:500">${esc(q.answer)}</span>`:`<span style="margin-left:auto"></span>`}${spkBtn(koOf(q))}</div>`;
     btn=`<button class="bigbtn" data-act="next">${isLast?"Selesai":"Lanjut"}</button>`;
   }else{
-    if(cur.tries>0){cls="bad";fb=`<div class="fbrow">${ICON_BAD}<span>${q.kind==="mc"?"Salah. Pilih jawaban lain.":(cur.partikel?"Salah partikel. Perbaiki lalu periksa lagi.":"Belum tepat. Edit jawabanmu lalu periksa lagi.")}</span></div>`}
-    else fb=`<p class="hintline">${q.kind==="mc"?"Pilih satu jawaban.":"Ketik jawabanmu lalu tekan Periksa."}</p>`;
-    btn=q.kind==="typed"?`<button class="bigbtn" data-act="check">Periksa</button>`:`<button class="bigbtn" data-act="next" disabled>Lanjut</button>`;
+    if(cur.tries>0){cls="bad";fb=`<div class="fbrow">${ICON_BAD}<span>${q.kind==="mc"?"Salah. Pilih jawaban lain.":(cur.partikel?"Salah partikel. Perbaiki lalu periksa lagi.":"Belum tepat. Kata merah salah tempat atau tidak dipakai.")}</span></div>`}
+    else fb=`<p class="hintline">${q.kind==="mc"?"Pilih satu jawaban.":"Susun kata-katanya lalu tekan Periksa."}</p>`;
+    btn=q.kind==="build"?`<button class="bigbtn" data-act="check" ${cur.placed.length?"":"disabled"}>Periksa</button>`:`<button class="bigbtn" data-act="next" disabled>Lanjut</button>`;
   }
   setShell(questTop(pct,(S.i+1)+" / "+total),`<span class="label">${S.marathon?"Marathon kata sulit":S.gram?"Tata bahasa · "+esc(GRAM[S.n][q.gp-1].h):stageNo===1?"Kenalan kata":"Susun kalimat"}</span>`+body,fb+btn,cls);
-  if(q.kind==="typed"&&!cur.solved){const el=document.getElementById("ans");if(el){el.focus();el.setSelectionRange(el.value.length,el.value.length)}}
-  else if(cur.solved){const b=$bot.querySelector(".bigbtn");if(b)b.focus({preventScroll:true})}
+  if(cur.solved){const b=$bot.querySelector(".bigbtn");if(b)b.focus({preventScroll:true})}
 }
 
 function noteMiss(q){if(S.marathon)S.mm[q.ch+"|"+q.key]=1;(q.comps||[q.key]).forEach(k=>S.missed[k]=(S.missed[k]||0)+1)}
@@ -1872,12 +1908,14 @@ function answersOf(q){
   [...out].forEach(a=>{if(a.includes("돼요"))out.add(a.replace(/돼요/g,"되어요"))});
   return [...out];
 }
-function checkTyped(){
-  const q=curQ(),cur=S.cur;if(cur.solved)return;
-  const el=document.getElementById("ans");const v=el?el.value:cur.input;cur.input=v;
-  if(!norm(v))return;
-  if(answersOf(q).some(a=>norm(a)===norm(v))){cur.solved=true;if(cur.tries===0)S.first++;sfx("ok");speakKo(koOf(q))}
-  else{cur.tries++;cur.lastWrong=norm(v);cur.partikel=particleOnly(norm(v),answersOf(q));noteMiss(q);sfx("bad")}
+function checkBuild(){
+  const q=curQ(),cur=S.cur;if(cur.solved||!cur.placed.length)return;
+  const got=cur.placed.map(i=>q.bank[i]),joined=norm(got.join(""));
+  if(answersOf(q).some(a=>norm(a)===joined)){cur.solved=true;cur.wrongPos=null;if(cur.tries===0)S.first++;sfx("ok");speakKo(koOf(q))}
+  else{
+    cur.tries++;cur.partikel=particleOnly(joined,answersOf(q));noteMiss(q);sfx("bad");
+    const want=tokensOf(q.answer,q.num);cur.wrongPos=got.map((t,i)=>t!==want[i]);
+  }
   renderQuest();
 }
 function next(){
@@ -1900,7 +1938,29 @@ function finish(skip,why){
   store.set("hg_miss_"+n,miss);store.set("hg_ws_"+n,ws);
   if(S.gram){const g=store.get("hg_gram_"+n,{count:0});g.count++;g.last=todayStr();store.set("hg_gram_"+n,g)}
   else{const d=store.get("hg_done_"+n,{count:0});d.count++;d.last=todayStr();d.dayCount=(d.day===todayStr()?(d.dayCount||0):0)+1;d.day=todayStr();store.set("hg_done_"+n,d)}
-  S.skipped=why==="kbd";S.ended=!!skip;S.stage="done";renderQuest();
+  S.skipped=false;S.ended=!!skip;S.stage="done";renderQuest();if(!skip)confetti(S.first/S.totalQ)
+}
+function confetti(power){
+  try{
+    if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+    const old=document.getElementById("confetti");if(old)old.remove();
+    const cv=document.createElement("canvas");cv.id="confetti";cv.setAttribute("aria-hidden","true");document.body.appendChild(cv);
+    const dpr=Math.min(2,window.devicePixelRatio||1),W=cv.width=innerWidth*dpr,H=cv.height=innerHeight*dpr,ctx=cv.getContext("2d");
+    const cols=["#E2231A","#2748C4","#FFC83D","#F7A6C1","#2BB673","#7DB8FF"];
+    const N=Math.round(50+power*90),ps=[];
+    // dua semburan dari pojok kiri-bawah dan kanan-bawah
+    for(let i=0;i<N;i++){
+      const left=i%2===0,a=-Math.PI/2+(left?1:-1)*(.25+Math.random()*.55),sp=(11+Math.random()*9)*dpr;
+      ps.push({x:left?W*.05:W*.95,y:H*.85,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,w:(6+Math.random()*6)*dpr,h:(4+Math.random()*5)*dpr,r:Math.random()*6,vr:(Math.random()-.5)*.4,c:cols[i%cols.length],ph:Math.random()*6});
+    }
+    const t0=performance.now(),DUR=3200;
+    (function f(t){
+      const e=t-t0;ctx.clearRect(0,0,W,H);
+      ps.forEach(p=>{p.vy+=.34*dpr;p.vx*=.992;p.vy*=.992;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;
+        ctx.save();ctx.globalAlpha=Math.max(0,Math.min(1,(DUR-e)/900));ctx.translate(p.x,p.y);ctx.rotate(p.r);ctx.scale(1,Math.cos(p.r*1.7+p.ph));ctx.fillStyle=p.c;ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h);ctx.restore()});
+      if(e<DUR&&document.getElementById("confetti")===cv)requestAnimationFrame(f);else cv.remove();
+    })(t0);
+  }catch(x){}
 }
 function renderDone(){
   const n=S.n;
@@ -1932,17 +1992,18 @@ document.addEventListener("click",e=>{
   else if(t.id==="hideBtn"){vocabState.hide=!vocabState.hide;viewVocab()}
   else if(t.hasAttribute("data-reveal")){t.classList.remove("hide")}
   else if(t.dataset.opt!==undefined)pickOpt(+t.dataset.opt);
+  else if(t.dataset.tok!==undefined){const c=S.cur;if(c&&!c.solved&&!c.placed.includes(+t.dataset.tok)){c.placed.push(+t.dataset.tok);c.wrongPos=null;c.partikel=false;sfx("tap");renderQuest()}}
+  else if(t.dataset.pl!==undefined){const c=S.cur;if(c&&!c.solved){c.placed.splice(+t.dataset.pl,1);c.wrongPos=null;c.partikel=false;renderQuest()}}
   else if(t.dataset.act){
     const a=t.dataset.act;
     if(a==="begin1"){S.stage="s1";S.i=0;newCur();renderQuest()}
     else if(a==="begin2"){S.stage="s2";S.i=0;newCur();renderQuest()}
-    else if(a==="check")checkTyped();
+    else if(a==="check")checkBuild();
+    else if(a==="clear"){S.cur.placed=[];S.cur.wrongPos=null;S.cur.partikel=false;renderQuest()}
     else if(a==="next")next();
-    else if(a==="skipask"){saveInput();S.cur.skipAsk=true;renderQuest()}
-    else if(a==="skipno"){saveInput();S.cur.skipAsk=false;renderQuest()}
-    else if(a==="skipyes")finish(true,"kbd");
+    
     else if(a==="hint")showHint();
-    else if(a==="reveal"){S.cur.reveal=true;S.cur.input="";S.cur.lastWrong=null;S.cur.partikel=false;renderQuest()}
+    else if(a==="reveal"){S.cur.reveal=true;S.cur.placed=[];S.cur.wrongPos=null;S.cur.partikel=false;renderQuest()}
     else if(a==="again")S.marathon?startMarathon():S.gram?startGram(S.n):startQuest(S.n);
     else if(a==="reshuffle")reshuffle();
     else if(a==="help")helpSheet();
@@ -1956,7 +2017,7 @@ document.addEventListener("keydown",e=>{
   if(e.target&&(e.target.id==="hintBtn"||(e.target.tagName==="BUTTON"&&e.key==="Enter")))return;
   const q=curQ();
   if(q.kind==="mc"&&/^[1-4]$/.test(e.key)&&!e.ctrlKey&&!e.metaKey){pickOpt(+e.key-1);return}
-  if(e.key==="Enter"){e.preventDefault();S.cur.solved?next():(q.kind==="typed"&&checkTyped())}
+  if(e.key==="Enter"){e.preventDefault();S.cur.solved?next():(q.kind==="build"&&checkBuild())}
 });
 /* Bubble gulir: muncul bila isi layar masih bisa digulir ke bawah */
 const bub=document.getElementById("scrollBub");
