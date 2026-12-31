@@ -1510,7 +1510,7 @@ function genStage2(n,sessionWords,opt){
   }
   const shP=shuffle(picked),el=shP.filter(canBuild),buildN=Math.min(wantB,el.length),bset=new Set(el.slice(0,buildN));
   const mcList=shuffle(shP.filter(c=>!bset.has(c)));
-  const readC=Math.random()<0.4?mcList.find(c=>!c.mcOnly&&!c.num&&!(c.wrong&&c.wrong.length)):null; // kadang 1 soal bacaan pendek
+  const readC=opt.read?mcList.find(c=>!c.mcOnly&&!c.num&&!(c.wrong&&c.wrong.length)):null; // kadang 1 soal bacaan pendek
   const mkBuild=c=>({key:c.ko,comps:c.comps,prompt:c.num?c.id.replace(/^Tulis angka/,"Susun angka"):c.id,answer:c.ko,num:!!c.num,alts:c.alts||[],kind:"build",bank:makeBank(c,pool,!!c.num)});
   const mcQ=c=>{
     const base={key:c.ko,comps:c.comps,prompt:c.id,answer:c.ko,num:!!c.num,alts:c.alts||[]};
@@ -1550,6 +1550,11 @@ function makeLong(sess,prev,pool){
   vA.forEach(a=>vB.forEach(b=>all.push(a+" 그리고 "+b)));
   const lc=t=>t.charAt(0).toLowerCase()+t.slice(1);
   return {ko:all[0],alts:all.slice(1,9),id:cA.id+", lalu "+lc(cB.id),comps:[...new Set([...cA.comps,...cB.comps])]};
+}
+function readDue(){
+  const L=store.get("hg_read",{c:0,next:2});L.c++;let due=false;
+  if(L.c>=L.next){due=true;L.c=0;L.next=2+Math.floor(Math.random()*2)}  // setiap 2-3 sesi
+  store.set("hg_read",L);return due;
 }
 function longDue(){
   const L=store.get("hg_long",{c:0,next:3});L.c++;let due=false;
@@ -1826,7 +1831,7 @@ function startQuest(n){
   const prev=store.get("hg_last_"+n,[]);
   const words=pickWords(n,miss,new Set(prev.filter(k=>!miss[k])));
   store.set("hg_last_"+n,words.map(w=>w.k));
-  S={n,words,stage:"intro1",q1:genStage1(n,words),q2:null,i:0,n1:NQ1,totalQ:Q2,first:0,total:0,missed:{},cur:null,long:longDue(),prev:new Set(prev)};
+  S={n,words,stage:"intro1",q1:genStage1(n,words),q2:null,i:0,n1:NQ1,totalQ:Q2,first:0,total:0,missed:{},cur:null,long:longDue(),read:readDue(),prev:new Set(prev)};
   renderQuest();
 }
 function startGram(n){
@@ -1954,7 +1959,7 @@ function checkBuild(){
 function next(){
   if(!S.cur||!S.cur.solved)return;
   if(S.stage==="s1"){
-    if(S.i<S.n1-1){S.i++;newCur()}else if(S.marathon){finish();return}else{S.stage="intro2";S.q2=genStage2(S.n,S.words,{long:S.long,prev:S.prev})}
+    if(S.i<S.n1-1){S.i++;newCur()}else if(S.marathon){finish();return}else{S.stage="intro2";S.q2=genStage2(S.n,S.words,{long:S.long,read:S.read,prev:S.prev})}
   }else{
     if(S.i<S.q2.length-1){S.i++;newCur()}else{finish();return}
   }
