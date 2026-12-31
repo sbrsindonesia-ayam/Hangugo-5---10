@@ -1424,7 +1424,7 @@ const GRAM={
  ex:[["가: 여기에서 약국까지 얼마나 걸려요?","A: Dari sini ke apotek berapa lama?"],["나: 15분쯤 걸려요.","B: Sekitar 15 menit."]]}
 ]};
 
-const NQ1=5, Q2=5, MC2=2; // total 10 soal: 5 kenalan kata + 5 susun kalimat (2 pilihan ganda + 3 susun kata)
+const NQ1=5, Q2=10, MC2=5; // 5 soal kenalan kata (tidak dihitung) + kuis 10 soal: 5 pilihan ganda + 5 susun kata
 const GQ=10; // latihan tata bahasa: 5 pilihan ganda + 5 susun kata
 //#LOGIC
 const CH={};
@@ -1489,39 +1489,72 @@ function genDynNums(){
   return out;
 }
 
-function genStage2(n,sessionWords){
+function genStage2(n,sessionWords,opt){
+  opt=opt||{};
   const ch=CH[n],sess=new Set(sessionWords.map(w=>w.k));
   const pool=[...ch.combos,...(n==9?genDynNums():[])];
+  const longQ=opt.long?makeLong(sess,opt.prev||new Set(),pool):null;   // kadang 1 soal kalimat panjang (gabungan 2 sesi)
+  const NP=Q2-(longQ?1:0),wantB=Q2-MC2-(longQ?1:0);
   const sorted=pool.map(c=>({c,s:c.comps.filter(x=>sess.has(x)).length+Math.random()*0.9+(c.mcOnly?0.6:0)})).sort((a,b)=>b.s-a.s).map(x=>x.c);
   const cnt={},picked=[];let mcN=0;
-  const ok=c=>c.comps.every(k=>(cnt[k]||0)<3)&&(!c.mcOnly||mcN<1), add=c=>{picked.push(c);if(c.mcOnly)mcN++;c.comps.forEach(k=>cnt[k]=(cnt[k]||0)+1)};
-  for(const c of sorted){if(picked.length>=Q2)break;if(ok(c))add(c)}
+  const ok=c=>c.comps.every(k=>(cnt[k]||0)<4)&&(!c.mcOnly||mcN<2), add=c=>{picked.push(c);if(c.mcOnly)mcN++;c.comps.forEach(k=>cnt[k]=(cnt[k]||0)+1)};
+  for(const c of sorted){if(picked.length>=NP)break;if(ok(c))add(c)}
   let relaxed=false;
-  if(picked.length<Q2){relaxed=true;
-    for(const c of shuffle(sorted.filter(c=>!picked.includes(c)&&!c.mcOnly))){if(picked.length>=Q2)break;add(c)}}
+  if(picked.length<NP){relaxed=true;
+    for(const c of shuffle(sorted.filter(c=>!picked.includes(c)&&!c.mcOnly))){if(picked.length>=NP)break;add(c)}}
   const canBuild=c=>!c.mcOnly&&tokensOf(c.ko,!!c.num).length>=2;
-  // pastikan minimal (Q2-MC2) kalimat berisi 2+ kata untuk soal susun kata
+  // pastikan cukup kalimat berisi 2+ kata untuk soal susun kata
   for(const c of shuffle(sorted.filter(c=>canBuild(c)&&!picked.includes(c)))){
-    if(picked.filter(canBuild).length>=Q2-MC2)break;
-    const vi=picked.findIndex(x=>!canBuild(x)&&!x.mcOnly);if(vi<0)break;picked.splice(vi,1,c);
+    if(picked.filter(canBuild).length>=wantB)break;
+    const vi=picked.findIndex(x=>!canBuild(x)&&!x.mcOnly&&c.comps.every(k=>(cnt[k]||0)-(x.comps.includes(k)?1:0)<4));if(vi<0)continue;const old=picked[vi];old.comps.forEach(k=>cnt[k]--);c.comps.forEach(k=>cnt[k]=(cnt[k]||0)+1);picked.splice(vi,1,c);
   }
-  const shP=shuffle(picked);
-  const el=shP.filter(canBuild),buildN=Math.min(Q2-MC2,el.length),bset=new Set(el.slice(0,buildN));
-  const ordered=[...shuffle(shP.filter(c=>!bset.has(c))),...shuffle([...bset])];
-  const qs=ordered.map((c,i)=>{
-    const build=bset.has(c);
+  const shP=shuffle(picked),el=shP.filter(canBuild),buildN=Math.min(wantB,el.length),bset=new Set(el.slice(0,buildN));
+  const mcList=shuffle(shP.filter(c=>!bset.has(c)));
+  const readC=Math.random()<0.4?mcList.find(c=>!c.mcOnly&&!c.num&&!(c.wrong&&c.wrong.length)):null; // kadang 1 soal bacaan pendek
+  const mkBuild=c=>({key:c.ko,comps:c.comps,prompt:c.num?c.id.replace(/^Tulis angka/,"Susun angka"):c.id,answer:c.ko,num:!!c.num,alts:c.alts||[],kind:"build",bank:makeBank(c,pool,!!c.num)});
+  const mcQ=c=>{
     const base={key:c.ko,comps:c.comps,prompt:c.id,answer:c.ko,num:!!c.num,alts:c.alts||[]};
-    if(build)return {...base,kind:"build",prompt:c.num?c.id.replace(/^Tulis angka/,"Susun angka"):c.id,bank:makeBank(c,pool,!!c.num)};
-    if(c.wrong&&c.wrong.length>=3)return {...base,kind:"mc",dir:"id2ko",opts:shuffle([{text:c.ko,correct:true},...c.wrong.slice(0,3).map(t=>({text:t,correct:false}))])};
+    if(c===readC)return readQ(c,pool,base);
+    if(c.wrong&&c.wrong.length>=3)return {...base,kind:"mc",dir:"id2ko",sent:true,opts:shuffle([{text:c.ko,correct:true},...c.wrong.slice(0,3).map(t=>({text:t,correct:false}))])};
     const sameKind=pool.filter(x=>x.ko!==c.ko&&!!x.num===!!c.num&&!x.mcOnly);
     const share=shuffle(sameKind.filter(x=>x.comps.some(k=>c.comps.includes(k))));
     const near=share.slice(0,2);
     const rest=shuffle(sameKind.filter(x=>!near.includes(x)));
     const ds=[...near,...rest].filter((x,j,a)=>a.findIndex(y=>y.ko===x.ko)===j).slice(0,3);
-    return {...base,kind:"mc",dir:"id2ko",opts:shuffle([{text:c.ko,correct:true},...ds.map(d=>({text:d.ko,correct:false}))])};
-  });
+    return {...base,kind:"mc",dir:"id2ko",sent:true,opts:shuffle([{text:c.ko,correct:true},...ds.map(d=>({text:d.ko,correct:false}))])};
+  };
+  const qs=[...mcList.map(mcQ),...shuffle([...bset]).map(mkBuild)];
+  if(longQ)qs.push({...mkBuild(longQ),long:true,prompt:longQ.id});
   qs.relaxed=relaxed;
   return qs;
+}
+// Bacaan pendek: kalimat Korea -> pilih arti yang benar (Indonesia)
+function readQ(c,pool,base){
+  const nz=t=>t.toLowerCase().replace(/[^a-z ]/g,"").replace(/\b(pergi|saya|dia|kami)\b/g,"").replace(/\s+/g," ").trim();
+  const same=pool.filter(x=>x.ko!==c.ko&&x.id!==c.id&&!x.num&&!x.mcOnly&&!(nz(x.id).includes(nz(c.id))||nz(c.id).includes(nz(x.id))));
+  const share=shuffle(same.filter(x=>x.comps.some(k=>c.comps.includes(k)))).slice(0,2);
+  const rest=shuffle(same.filter(x=>!share.includes(x)));
+  const ds=[...share,...rest].filter((x,j,a)=>a.findIndex(y=>y.id===x.id)===j).slice(0,3);
+  return {...base,kind:"mc",dir:"ko2id",sent:true,prompt:c.ko,opts:shuffle([{text:c.id,correct:true},...ds.map(d=>({text:d.id,correct:false}))])};
+}
+// Kalimat panjang: gabungan 2 kalimat pendek (satu dari sesi sebelumnya, satu dari sesi ini) dengan 그리고
+function makeLong(sess,prev,pool){
+  const okc=c=>{if(c.mcOnly||c.num||/[?？]/.test(c.ko))return false;const t=tokensOf(c.ko,false).length;return t>=2&&t<=3};
+  const cand=pool.filter(okc),hit=(c,set)=>c.comps.some(k=>set.has(k));
+  let A=shuffle(cand.filter(c=>prev.size&&hit(c,prev)));
+  if(!A.length)A=shuffle(cand.filter(c=>hit(c,sess)));
+  if(!A.length)return null;
+  const cA=A[0],B=shuffle(cand.filter(c=>c.ko!==cA.ko&&hit(c,sess)&&!c.comps.some(k=>cA.comps.includes(k))));
+  if(!B.length)return null;
+  const cB=B[0],vA=[cA.ko,...(cA.alts||[])],vB=[cB.ko,...(cB.alts||[])],all=[];
+  vA.forEach(a=>vB.forEach(b=>all.push(a+" 그리고 "+b)));
+  const lc=t=>t.charAt(0).toLowerCase()+t.slice(1);
+  return {ko:all[0],alts:all.slice(1,9),id:cA.id+", lalu "+lc(cB.id),comps:[...new Set([...cA.comps,...cB.comps])]};
+}
+function longDue(){
+  const L=store.get("hg_long",{c:0,next:3});L.c++;let due=false;
+  if(L.c>=L.next){due=true;L.c=0;L.next=2+Math.floor(Math.random()*4)}  // interval acak 2-5 sesi
+  store.set("hg_long",L);return due;
 }
 // ===== Susun kata =====
 function tokensOf(ans,num){
@@ -1668,7 +1701,7 @@ function viewHome(){
     <div class="ctahead">${I_BOLT}<span class="label">Daily quest · disarankan Bab ${n}</span></div>
     <h2>Ayo mulai daily quest untuk pembelajaran harianmu</h2>
     <p class="ctahint">${esc(c.title)} · <span class="ko">${esc(c.ko)}</span></p>
-    <div class="ctachips"><span>${NQ1+Q2} soal</span><span>kata acak tiap sesi</span><span>${dn?"Hari ini: "+dn+" sesi":"Belum main hari ini"}</span></div>
+    <div class="ctachips"><span>${NQ1} kenalan kata + kuis ${Q2} soal</span><span>kata acak tiap sesi</span><span>${dn?"Hari ini: "+dn+" sesi":"Belum main hari ini"}</span></div>
     <button class="go" data-go="bab${n}-quest"><span>Mulai quis acak</span>${I_ARROW}</button>
   </section>
   <div><span class="label">Pilih Bab untuk memulai</span></div>
@@ -1748,8 +1781,8 @@ function openSheet(html){$sheet.innerHTML=`<div class="sheetbg" data-act="sheetc
 function closeSheet(){$sheet.innerHTML=""}
 function helpSheet(){
   openSheet(`<h3>Cara kerja daily quest</h3><ol>
-    <li><b>Kenalan kata:</b> lihat ${NQ1} kata acak hari ini, lalu ${NQ1} soal pilihan ganda. Tombol Lanjut baru aktif kalau jawabanmu benar.</li>
-    <li><b>Susun kalimat:</b> ${Q2} soal kalimat gabungan. ${MC2} soal pilihan ganda, lalu ${Q2-MC2} soal <b>susun kata</b> dari kata-kata yang tersedia (tidak bisa dilewati sebelum benar).</li>
+    <li><b>Kenalan kata:</b> lihat ${NQ1} kata acak hari ini, lalu ${NQ1} soal pengenalan. Tidak dihitung skor. Tombol Lanjut baru aktif kalau jawabanmu benar.</li>
+    <li><b>Kuis ${Q2} soal:</b> ${MC2} soal pilihan ganda (kadang bacaan pendek), lalu ${Q2-MC2} soal <b>susun kata</b> dari kata-kata yang tersedia, kadang satu kalimat panjang. Soal tidak bisa dilewati sebelum benar. Skor dihitung dari kuis ini.</li>
     <li>Kata yang sering salah akan lebih sering muncul di sesi berikutnya.</li>
     <li><b>Titik di daftar kata:</b> hijau = lancar (benar di percobaan pertama), merah = perlu diulang, lingkaran kosong = belum dipelajari. Tanda ✓ di bab berarti sudah pernah menyelesaikan daily quest.</li>
     <li><b>Tata bahasa:</b> dari bab 11, tombol <b>Tata bahasa</b> di kanan atas halaman bab berisi materi dan latihannya.</li></ol>
@@ -1793,7 +1826,7 @@ function startQuest(n){
   const prev=store.get("hg_last_"+n,[]);
   const words=pickWords(n,miss,new Set(prev.filter(k=>!miss[k])));
   store.set("hg_last_"+n,words.map(w=>w.k));
-  S={n,words,stage:"intro1",q1:genStage1(n,words),q2:null,i:0,n1:NQ1,totalQ:NQ1+Q2,first:0,total:0,missed:{},cur:null};
+  S={n,words,stage:"intro1",q1:genStage1(n,words),q2:null,i:0,n1:NQ1,totalQ:Q2,first:0,total:0,missed:{},cur:null,long:longDue(),prev:new Set(prev)};
   renderQuest();
 }
 function startGram(n){
@@ -1838,33 +1871,33 @@ function renderQuest(){
   if(S.stage==="intro1"){
     setShell(questTop(0,"Bab "+n),`<div class="bar" style="justify-content:space-between"><span class="label">Kenalan kata</span><button class="chip" data-act="reshuffle" aria-label="Acak ulang kata">${I_SHUF} Acak ulang</button></div><h2>Kenali ${NQ1} kata ini dulu</h2>
       <div class="words10">${S.words.map(w=>`<div><span class="wcol"><span class="k">${esc(w.k)}</span><span class="muted small">${esc(w.i)}</span></span>${spkBtn(w.k)}</div>`).join("")}</div>`,
-      `<p class="hintline">Setelah ini: ${NQ1} soal pilihan ganda.</p><button class="bigbtn" data-act="begin1">Mulai kenalan kata</button>`);
+      `<p class="hintline">Setelah ini: ${NQ1} soal pengenalan (tidak dihitung skor), lalu kuis ${Q2} soal.</p><button class="bigbtn" data-act="begin1">Mulai kenalan kata</button>`);
     return;
   }
   if(S.stage==="intro2"){
-    setShell(questTop(S.n1/S.totalQ*100,"Bab "+n),`<span class="label">Susun kalimat</span><h2>Sekarang kata-katanya digabung</h2>
-      <p class="muted">Kamu akan menyusun kata benda dengan kata kerja atau sifat dalam kalimat pendek. Tiap kata muncul maksimal 3 kali. ${MC2} soal pilihan ganda, lalu ${Q2-MC2} soal <b>susun kata</b>: ketuk kata-kata yang tersedia sampai kalimatnya benar.</p>`,
-      `<button class="bigbtn" data-act="begin2">Mulai susun kalimat</button>`);
+    setShell(questTop(0,"Bab "+n),`<span class="label">Kuis</span><h2>Kuis ${Q2} soal dimulai</h2>
+      <p class="muted">Skor dihitung dari kuis ini. ${MC2} soal pilihan ganda (kadang ada bacaan pendek: pilih artinya), lalu ${Q2-MC2} soal <b>susun kata</b> untuk membuat kalimat. Kadang ada satu kalimat panjang gabungan dari sesi sebelumnya. Tiap kata muncul maksimal 4 kali.</p>`,
+      `<button class="bigbtn" data-act="begin2">Mulai kuis</button>`);
     return;
   }
   if(S.stage==="done"){renderDone();return}
   const q=curQ(),cur=S.cur,stageNo=S.stage==="s1"?1:2,total=stageNo===1?S.n1:S.q2.length,mcN=S.gram?GQ/2:MC2;
-  const pct=((stageNo===1?0:S.n1)+S.i+(cur.solved?1:0))/S.totalQ*100;
+  const pct=(S.i+(cur.solved?1:0))/(stageNo===1?S.n1:S.totalQ)*100;
   const isLast=S.stage==="s2"&&S.i===S.q2.length-1;
   let body="";
   if(q.kind==="mc"){
     const ko2id=q.dir==="ko2id";
-    body=`<span class="label">${stageNo===1?(ko2id?"Pilih arti kata ini":"Pilih kata Korea untuk arti ini"):(q.num?"Pilih tulisan angka Korea yang benar":"Pilih kalimat Korea yang benar")}</span>
-      <div class="promptrow"><div class="prompt ${stageNo===1&&ko2id?"ko":"id"}">${esc(q.prompt)}</div>${stageNo===1&&ko2id?spkBtn(q.prompt):""}</div>
+    body=`<span class="label">${stageNo===1?(ko2id?"Pilih arti kata ini":"Pilih kata Korea untuk arti ini"):(ko2id?"Bacaan pendek · apa artinya?":q.num?"Pilih tulisan angka Korea yang benar":"Pilih kalimat Korea yang benar")}</span>
+      <div class="promptrow"><div class="prompt ${ko2id?"ko":"id"}">${esc(q.prompt)}</div>${ko2id?spkBtn(q.prompt):""}</div>
       <div class="opts">${q.opts.map((o,i)=>{
         const isBad=cur.bad.has(i),isOk=cur.solved&&o.correct;
-        const kor=!(stageNo===1&&ko2id);
+        const kor=!ko2id;
         return `<button class="opt ${isBad?"bad":""} ${isOk?"ok":""}" data-opt="${i}" ${isBad||cur.solved?"disabled":""}>
           <span class="n">${i+1}</span><span class="t ${kor?"ko":""}">${esc(o.text)}</span><span>${isOk?ICON_OK:isBad?ICON_BAD:""}</span></button>`}).join("")}</div>`;
   }else{
     const toks=tokensOf(q.answer,q.num),placed=cur.placed;
     const wp=cur.wrongPos&&!cur.solved?cur.wrongPos:null;
-    body=`<span class="label">Susun kata · soal ${S.i-mcN+1} dari ${S.q2.length-mcN}</span>
+    body=`<span class="label">Susun kata${q.long?" · kalimat panjang":""} · soal ${S.i-mcN+1} dari ${S.q2.length-mcN}</span>
       <div class="prompt id">${esc(q.prompt)}</div>
       ${cur.partikel&&!cur.solved?`<div><span class="pbadge">Salah partikel</span> <span class="small muted">Kata-katanya sudah benar, hanya partikelnya yang keliru.</span></div>`:""}
       <div class="slot ${cur.solved?"ok":wp?"bad":""}" id="slot" aria-label="Kalimat yang kamu susun">${placed.length?placed.map((bi,pi)=>`<button class="tok ko ${wp&&wp[pi]?"bad":""}" data-pl="${pi}" ${cur.solved?"disabled":""}>${esc(q.bank[bi])}</button>`).join(""):'<span class="slotph">Ketuk kata di bawah untuk menyusun</span>'}</div>
@@ -1885,14 +1918,14 @@ function renderQuest(){
     else fb=`<p class="hintline">${q.kind==="mc"?"Pilih satu jawaban.":"Susun kata-katanya lalu tekan Periksa."}</p>`;
     btn=q.kind==="build"?`<button class="bigbtn" data-act="check" ${cur.placed.length?"":"disabled"}>Periksa</button>`:`<button class="bigbtn" data-act="next" disabled>Lanjut</button>`;
   }
-  setShell(questTop(pct,(S.i+1)+" / "+total),`<span class="label">${S.marathon?"Marathon kata sulit":S.gram?"Tata bahasa · "+esc(GRAM[S.n][q.gp-1].h):stageNo===1?"Kenalan kata":"Susun kalimat"}</span>`+body,fb+btn,cls);
+  setShell(questTop(pct,(S.i+1)+" / "+total),`<span class="label">${S.marathon?"Marathon kata sulit":S.gram?"Tata bahasa · "+esc(GRAM[S.n][q.gp-1].h):stageNo===1?"Kenalan kata":"Kuis"}</span>`+body,fb+btn,cls);
   if(cur.solved){const b=$bot.querySelector(".bigbtn");if(b)b.focus({preventScroll:true})}
 }
 
 function noteMiss(q){if(S.marathon)S.mm[q.ch+"|"+q.key]=1;(q.comps||[q.key]).forEach(k=>S.missed[k]=(S.missed[k]||0)+1)}
 function pickOpt(i){
   const q=curQ(),cur=S.cur;if(cur.solved||cur.bad.has(i))return;
-  if(q.opts[i].correct){cur.solved=true;if(cur.tries===0)S.first++;sfx("ok");speakKo(koOf(q))}
+  if(q.opts[i].correct){cur.solved=true;if(cur.tries===0&&(S.marathon||S.stage!=="s1"))S.first++;sfx("ok");speakKo(koOf(q))}
   else{cur.bad.add(i);cur.tries++;noteMiss(q);sfx("bad")}
   renderQuest();
 }
@@ -1911,7 +1944,7 @@ function answersOf(q){
 function checkBuild(){
   const q=curQ(),cur=S.cur;if(cur.solved||!cur.placed.length)return;
   const got=cur.placed.map(i=>q.bank[i]),joined=norm(got.join(""));
-  if(answersOf(q).some(a=>norm(a)===joined)){cur.solved=true;cur.wrongPos=null;if(cur.tries===0)S.first++;sfx("ok");speakKo(koOf(q))}
+  if(answersOf(q).some(a=>norm(a)===joined)){cur.solved=true;cur.wrongPos=null;if(cur.tries===0&&(S.marathon||S.stage!=="s1"))S.first++;sfx("ok");speakKo(koOf(q))}
   else{
     cur.tries++;cur.partikel=particleOnly(joined,answersOf(q));noteMiss(q);sfx("bad");
     const want=tokensOf(q.answer,q.num);cur.wrongPos=got.map((t,i)=>t!==want[i]);
@@ -1921,7 +1954,7 @@ function checkBuild(){
 function next(){
   if(!S.cur||!S.cur.solved)return;
   if(S.stage==="s1"){
-    if(S.i<S.n1-1){S.i++;newCur()}else if(S.marathon){finish();return}else{S.stage="intro2";S.q2=genStage2(S.n,S.words)}
+    if(S.i<S.n1-1){S.i++;newCur()}else if(S.marathon){finish();return}else{S.stage="intro2";S.q2=genStage2(S.n,S.words,{long:S.long,prev:S.prev})}
   }else{
     if(S.i<S.q2.length-1){S.i++;newCur()}else{finish();return}
   }
@@ -2031,5 +2064,6 @@ function fitVV(){const v=window.visualViewport;if(!v)return;
 if(window.visualViewport){visualViewport.addEventListener("resize",fitVV);visualViewport.addEventListener("scroll",fitVV)}
 route();
 </script>
+
 <script>if("serviceWorker"in navigator&&location.protocol.startsWith("http"))addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));</script>
 </body></html>
