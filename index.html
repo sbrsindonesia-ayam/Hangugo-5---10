@@ -50,8 +50,8 @@
 .sw i{position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .2s;box-shadow:0 1px 3px rgba(0,0,0,.3)}
 .setrow[aria-checked="true"] .sw{background:var(--accent)}.setrow[aria-checked="true"] .sw i{transform:translateX(18px)}
 .sheet hr{border:0;border-top:1px solid var(--line);margin:4px 0;width:100%}
-.pfx{animation:pagein .24s cubic-bezier(.2,.7,.2,1) both}
-@keyframes pagein{from{opacity:0;transform:translateX(34px)}to{opacity:1;transform:none}}
+.pfx{animation:pagein .2s ease-out both}
+@keyframes pagein{from{transform:translateX(40px)}to{transform:none}}
 </style>
 <style>
 /* Layout: kerangka aplikasi satu layar. Bilah atas tetap, isi bergulir di dalamnya, bilah bawah tetap (navigasi atau tombol aksi). */
@@ -1854,7 +1854,7 @@ function settingsSheet(){
     <button class="setrow" data-act="snd" role="switch" aria-checked="${SOUND}"><span class="sl">${I_SNDON} Suara</span><span class="sw"><i></i></span></button>
     <p class="small muted">Bunyi benar/salah dan ucapan otomatis. Tombol speaker tetap bisa dipakai saat suara mati.</p><hr>
     <h3>Bantuan · cara kerja</h3>${helpHtml()}
-    <button class="bigbtn" data-act="sheetclose">Tutup</button>`);
+    <p class="small muted center">Versi 2 Januari 2027 · transisi geser (v3)</p><button class="bigbtn" data-act="sheetclose">Tutup</button>`);
 }
 function exitSheet(){
   openSheet(`<h3>Yakin mengakhiri quiz?</h3><p class="muted">Kamu langsung ke skor akhir. Soal yang belum dikerjakan dihitung belum benar.</p>
