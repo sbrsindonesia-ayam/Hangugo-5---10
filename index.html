@@ -50,8 +50,8 @@
 .sw i{position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .2s;box-shadow:0 1px 3px rgba(0,0,0,.3)}
 .setrow[aria-checked="true"] .sw{background:var(--accent)}.setrow[aria-checked="true"] .sw i{transform:translateX(18px)}
 .sheet hr{border:0;border-top:1px solid var(--line);margin:4px 0;width:100%}
-.pfx{animation:pagein .42s cubic-bezier(.2,.7,.2,1) both}
-@keyframes pagein{from{opacity:0;filter:blur(12px);transform:translateY(10px)}to{opacity:1;filter:blur(0);transform:none}}
+.pfx{animation:pagein .24s cubic-bezier(.2,.7,.2,1) both}
+@keyframes pagein{from{opacity:0;transform:translateX(34px)}to{opacity:1;transform:none}}
 </style>
 <style>
 /* Layout: kerangka aplikasi satu layar. Bilah atas tetap, isi bergulir di dalamnya, bilah bawah tetap (navigasi atau tombol aksi). */
@@ -1679,7 +1679,7 @@ let vocabState={filter:"all",hide:false,ch:null,sub:"all"};
 
 let pageFx=false;const fx=()=>{pageFx=true};
 function setShell(top,main,bot,botCls){
-  if(pageFx){pageFx=false;setTimeout(()=>{[$top,$main,$bot].forEach(el=>{el.classList.remove("pfx");void el.offsetWidth;el.classList.add("pfx")})},0)}
+  if(pageFx){pageFx=false;setTimeout(()=>{[$main].forEach(el=>{el.classList.remove("pfx");void el.offsetWidth;el.classList.add("pfx")})},0)}
   $top.innerHTML=top;$main.innerHTML=main;$bot.innerHTML=bot;$bot.className="gut "+(botCls||"");
   $main.scrollTop=0;updBub();
 }
